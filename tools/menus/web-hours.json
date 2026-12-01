@@ -1,0 +1,733 @@
+{
+ "_about": "Opening hours read by hand off each restaurant's own site or listing. Days left out are closed. Loaded by web-hours.mjs; hours.mjs never overwrites these.",
+ "places": [
+  {
+   "id": "osm-n1306157990",
+   "name": "Wood-n-Tap",
+   "lat": 41.760541,
+   "lng": -72.7066552,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-22:30",
+    "Mon": "11:00-22:30",
+    "Tue": "11:00-22:30",
+    "Wed": "11:00-22:30",
+    "Thu": "11:00-22:30",
+    "Fri": "11:00-23:00",
+    "Sat": "11:00-23:00"
+   },
+   "source": "https://woodntap.com/locations/hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n3644649004",
+   "name": "Burger King",
+   "lat": 41.7664363,
+   "lng": -72.6734105,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-23:30",
+    "Mon": "06:00-23:30",
+    "Tue": "06:00-23:30",
+    "Wed": "06:00-23:30",
+    "Thu": "06:00-23:30",
+    "Fri": "06:00-23:30",
+    "Sat": "06:00-23:30"
+   },
+   "source": "https://m.yelp.com/biz/burger-king-hartford-4",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n3721772348",
+   "name": "Fornarelli's Ristorante & Bar",
+   "lat": 41.7673801,
+   "lng": -72.6784456,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "closed",
+    "Mon": "closed",
+    "Tue": "15:00-21:00",
+    "Wed": "15:00-21:00",
+    "Thu": "15:00-21:00",
+    "Fri": "15:00-22:00",
+    "Sat": "15:00-22:00"
+   },
+   "source": "https://www.opentable.com/r/fornarellis-hartford",
+   "checkedAt": "2026-12-01",
+   "note": "OpenTable and menuweb agree; own site covers Colchester only"
+  },
+  {
+   "id": "osm-n3721779470",
+   "name": "Starbucks",
+   "lat": 41.7670808,
+   "lng": -72.6763082,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-12:00",
+    "Mon": "05:00-18:30",
+    "Tue": "05:00-18:30",
+    "Wed": "05:00-18:30",
+    "Thu": "05:00-18:30",
+    "Fri": "05:00-18:30",
+    "Sat": "06:00-12:00"
+   },
+   "source": "https://www.ubereats.com/store/starbucks-city-place-asylum-street/8sJJX0Y8RtiGHqHtg_cOlA",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n3721787583",
+   "name": "Salute",
+   "lat": 41.7654377,
+   "lng": -72.6760957,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "15:00-21:00",
+    "Mon": "11:30-21:30",
+    "Tue": "11:30-21:30",
+    "Wed": "11:30-21:30",
+    "Thu": "11:30-21:30",
+    "Fri": "11:30-22:00",
+    "Sat": "11:30-22:00"
+   },
+   "source": "https://salutehartford.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n3721790450",
+   "name": "Trumbull Kitchen",
+   "lat": 41.7666988,
+   "lng": -72.6755126,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "16:00-21:00",
+    "Mon": "11:30-21:00",
+    "Tue": "11:30-21:00",
+    "Wed": "11:30-21:00",
+    "Thu": "11:30-22:00",
+    "Fri": "11:30-22:00",
+    "Sat": "12:00-22:00"
+   },
+   "source": "https://www.trumbullkitchen.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n4615190460",
+   "name": "Max Downtown",
+   "lat": 41.7671269,
+   "lng": -72.6766604,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "16:00-21:00",
+    "Mon": "11:30-14:30,17:00-21:00",
+    "Tue": "11:30-14:30,17:00-21:00",
+    "Wed": "11:30-14:30,17:00-21:00",
+    "Thu": "11:30-14:30,17:00-21:00",
+    "Fri": "11:30-14:30,17:00-22:00",
+    "Sat": "16:00-22:00"
+   },
+   "source": "https://www.maxdowntown.com/menus/dinner",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n4615198196",
+   "name": "Subway",
+   "lat": 41.7667568,
+   "lng": -72.6745919,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "closed",
+    "Mon": "10:00-20:00",
+    "Tue": "10:00-20:00",
+    "Wed": "10:00-20:00",
+    "Thu": "10:00-20:00",
+    "Fri": "10:00-20:00",
+    "Sat": "10:00-20:00"
+   },
+   "source": "https://restaurants.subway.com/united-states/ct/hartford/65-asylum-st",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n4615198197",
+   "name": "Sorella",
+   "lat": 41.7676198,
+   "lng": -72.6733168,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "15:00-20:00",
+    "Mon": "11:30-20:00",
+    "Tue": "11:30-21:00",
+    "Wed": "11:30-21:00",
+    "Thu": "11:30-21:00",
+    "Fri": "11:30-22:00",
+    "Sat": "15:00-22:00"
+   },
+   "source": "https://sorellahartford.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n4615218245",
+   "name": "Sunberry",
+   "lat": 41.7675707,
+   "lng": -72.674467,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "11:00-20:00",
+    "Tue": "11:00-20:00",
+    "Wed": "11:00-20:00",
+    "Thu": "11:00-20:00",
+    "Fri": "11:00-20:00",
+    "Sat": "11:00-20:00"
+   },
+   "source": "https://sunberrycafe.com/pages/lunch-and-dinner-in-hartford",
+   "checkedAt": "2026-12-01",
+   "note": "Sunday not stated"
+  },
+  {
+   "id": "osm-n5813545218",
+   "name": "Agave Restaurant",
+   "lat": 41.7684771,
+   "lng": -72.6779599,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "12:00-20:00",
+    "Mon": "11:30-22:00",
+    "Tue": "11:30-22:00",
+    "Wed": "11:30-22:00",
+    "Thu": "11:30-22:00",
+    "Fri": "11:30-23:00",
+    "Sat": "11:30-23:00"
+   },
+   "source": "https://www.agavehartford.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n5813548344",
+   "name": "Subway",
+   "lat": 41.7688246,
+   "lng": -72.6818471,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "09:00-23:00",
+    "Mon": "09:00-23:00",
+    "Tue": "09:00-23:00",
+    "Wed": "09:00-23:00",
+    "Thu": "09:00-23:00",
+    "Fri": "09:00-23:00",
+    "Sat": "09:00-23:00"
+   },
+   "source": "https://restaurants.subway.com/united-states/ct/hartford/1-union-place",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n5813555224",
+   "name": "Vivo",
+   "lat": 41.7638668,
+   "lng": -72.6695426,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:00-12:00",
+    "Mon": "06:00-10:00",
+    "Tue": "06:00-10:00",
+    "Wed": "06:00-10:00",
+    "Thu": "06:00-10:00",
+    "Fri": "06:00-10:00",
+    "Sat": "07:00-12:00"
+   },
+   "source": "https://www.marriott.com/en-us/dining/restaurant-bar/bdldt-hartford-marriott-downtown/78995-vivo.mi",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n5813556953",
+   "name": "Bear's Smokehouse BBQ",
+   "lat": 41.7626536,
+   "lng": -72.6713852,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-21:00",
+    "Mon": "11:00-21:00",
+    "Tue": "11:00-21:00",
+    "Wed": "11:00-21:00",
+    "Thu": "11:00-21:00",
+    "Fri": "11:00-22:00",
+    "Sat": "11:00-22:00"
+   },
+   "source": "https://bearsbbq.com/hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n6515032460",
+   "name": "Black-Eyed Sally's",
+   "lat": 41.767728,
+   "lng": -72.6796489,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:30-20:00",
+    "Wed": "11:30-21:00",
+    "Thu": "11:30-21:00",
+    "Fri": "11:30-22:00",
+    "Sat": "11:30-22:00"
+   },
+   "source": "https://blackeyedsallys.com/menu/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8222949793",
+   "name": "Aqui Me Quedo Restaurant",
+   "lat": 41.7581791,
+   "lng": -72.687185,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:00-19:00",
+    "Mon": "07:00-19:00",
+    "Tue": "07:00-20:00",
+    "Wed": "07:00-20:00",
+    "Thu": "07:00-20:00",
+    "Fri": "07:00-20:00",
+    "Sat": "07:00-20:00"
+   },
+   "source": "https://www.aquimequedorestaurant.com/order",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8512116151",
+   "name": "Gather55",
+   "lat": 41.7560403,
+   "lng": -72.7033822,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "09:00-14:00",
+    "Tue": "09:00-14:00",
+    "Wed": "09:00-14:00,17:00-20:30",
+    "Thu": "09:00-14:00,17:00-20:30",
+    "Fri": "09:00-14:00,17:00-20:30",
+    "Sat": "09:00-14:00,17:00-20:30"
+   },
+   "source": "https://www.opentable.com/r/gather55-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n6515091816",
+   "name": "Aladdin Mediterranean Cuisine & Pizzeria",
+   "lat": 41.7685234,
+   "lng": -72.6783406,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-00:30",
+    "Tue": "11:00-00:30",
+    "Wed": "11:00-00:30",
+    "Thu": "11:00-00:30",
+    "Fri": "11:00-00:30",
+    "Sat": "11:00-24:00"
+   },
+   "source": "https://www.hartfordaladdinhalal.com/26qt8mch/aladdin-halal-hartford-06103/order-online",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8493046923",
+   "name": "Golden Krust",
+   "lat": 41.7822795,
+   "lng": -72.6959043,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:00-17:00",
+    "Mon": "08:00-19:00",
+    "Tue": "08:00-19:00",
+    "Wed": "08:00-19:00",
+    "Thu": "08:00-19:00",
+    "Fri": "08:00-19:00",
+    "Sat": "08:00-19:00"
+   },
+   "source": "https://locations.goldenkrust.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w409892982",
+   "name": "McDonald's",
+   "lat": 41.7421181,
+   "lng": -72.7125377,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-22:00",
+    "Mon": "06:00-22:00",
+    "Tue": "06:00-22:00",
+    "Wed": "06:00-22:00",
+    "Thu": "06:00-22:00",
+    "Fri": "06:00-22:00",
+    "Sat": "06:00-22:00"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/507-flatbush-ave/29864.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w409892983",
+   "name": "Taco Bell",
+   "lat": 41.7423124,
+   "lng": -72.7114763,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "08:00-02:30",
+    "Mon": "08:00-02:30",
+    "Tue": "08:00-02:30",
+    "Wed": "08:00-02:30",
+    "Thu": "08:00-02:30",
+    "Fri": "08:00-02:30",
+    "Sat": "08:00-02:30"
+   },
+   "source": "https://www.ubereats.com/store/taco-bell-485-flatbush-ave/JmbAx2OfQrCht5o-YhjEmQ",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w409892984",
+   "name": "Dunkin'",
+   "lat": 41.7424533,
+   "lng": -72.7109391,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "04:30-21:00",
+    "Mon": "04:30-21:00",
+    "Tue": "04:30-21:00",
+    "Wed": "04:30-21:00",
+    "Thu": "04:30-21:00",
+    "Fri": "04:30-21:00",
+    "Sat": "04:30-21:00"
+   },
+   "source": "https://www.dunkindonuts.com/locations/us/ct/hartford/475-flatbush-ave/store-351250/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w409892985",
+   "name": "Popeyes",
+   "lat": 41.7419939,
+   "lng": -72.7132285,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:00-00:00",
+    "Mon": "10:00-00:00",
+    "Tue": "10:00-00:00",
+    "Wed": "10:00-00:00",
+    "Thu": "10:00-00:00",
+    "Fri": "10:00-01:00",
+    "Sat": "10:00-01:00"
+   },
+   "source": "https://www.popeyes.com/restaurants/restaurant_83797",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w756781193",
+   "name": "McDonald's",
+   "lat": 41.7387233,
+   "lng": -72.6593866,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-21:00",
+    "Mon": "06:00-21:00",
+    "Tue": "06:00-21:00",
+    "Wed": "06:00-21:00",
+    "Thu": "06:00-21:00",
+    "Fri": "06:00-21:00",
+    "Sat": "06:00-21:00"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/76-brainard-rd/1835.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w829052834",
+   "name": "Fire-N-Spice Vegan Restaurant & Sports Cafe",
+   "lat": 41.7633761,
+   "lng": -72.6921272,
+   "tz": "America/New_York",
+   "hours": {
+    "Tue": "10:00-18:00",
+    "Wed": "10:00-18:00",
+    "Thu": "10:00-18:00",
+    "Fri": "10:00-18:00",
+    "Sat": "10:00-18:00"
+   },
+   "source": "https://www.fireandspiceveganrestaurant.com/menu.php",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w899264428",
+   "name": "Backstage Caf\u00e9",
+   "lat": 41.7848253,
+   "lng": -72.7032831,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "09:00-19:00",
+    "Tue": "09:00-19:00",
+    "Wed": "09:00-19:00",
+    "Thu": "09:00-19:00",
+    "Fri": "09:00-19:00",
+    "Sat": "09:00-14:00"
+   },
+   "source": "https://catalog.hartford.edu/content.php?catoid=11&navoid=911&print",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w913713249",
+   "name": "McDonald's",
+   "lat": 41.7822155,
+   "lng": -72.6983159,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-22:00",
+    "Mon": "06:00-22:00",
+    "Tue": "06:00-22:00",
+    "Wed": "06:00-22:00",
+    "Thu": "06:00-22:00",
+    "Fri": "06:00-22:00",
+    "Sat": "06:00-22:00"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/1303-albany-ave/6882.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w913714106",
+   "name": "Scotts Jamaican Bakery",
+   "lat": 41.7833849,
+   "lng": -72.6988642,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "08:00-19:30",
+    "Mon": "08:00-19:30",
+    "Tue": "08:00-19:30",
+    "Wed": "08:00-19:30",
+    "Thu": "08:00-19:30",
+    "Fri": "08:00-19:30",
+    "Sat": "08:00-19:30"
+   },
+   "source": "https://www.scottsjamaicanbakery.com/albany-avenue-branch",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w915300801",
+   "name": "KFC",
+   "lat": 41.7793413,
+   "lng": -72.689724,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-00:00",
+    "Mon": "11:00-00:00",
+    "Tue": "11:00-00:00",
+    "Wed": "11:00-00:00",
+    "Thu": "11:00-00:00",
+    "Fri": "11:00-00:00",
+    "Sat": "11:00-00:00"
+   },
+   "source": "https://locations.kfc.com/ct/hartford/779-albany-avenue",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w916535646",
+   "name": "McDonald's",
+   "lat": 41.7572521,
+   "lng": -72.6819131,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:00-21:00",
+    "Mon": "07:00-21:00",
+    "Tue": "07:00-21:00",
+    "Wed": "07:00-21:00",
+    "Thu": "07:00-21:00",
+    "Fri": "07:00-21:00",
+    "Sat": "07:00-21:00"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/172-washington-st/10719.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w916727633",
+   "name": "Dunkin'",
+   "lat": 41.7395342,
+   "lng": -72.684202,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "05:00-20:00",
+    "Mon": "04:30-20:00",
+    "Tue": "04:30-20:00",
+    "Wed": "04:30-20:00",
+    "Thu": "04:30-20:00",
+    "Fri": "04:30-20:00",
+    "Sat": "05:00-20:00"
+   },
+   "source": "https://www.dunkindonuts.com/locations/us/ct/hartford/754-maple-ave/store-342595/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w918083218",
+   "name": "Dunkin'",
+   "lat": 41.7521414,
+   "lng": -72.7145972,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "05:00-20:00",
+    "Mon": "04:30-20:00",
+    "Tue": "04:30-20:00",
+    "Wed": "04:30-20:00",
+    "Thu": "04:30-20:00",
+    "Fri": "04:30-20:00",
+    "Sat": "05:00-20:00"
+   },
+   "source": "https://www.dunkindonuts.com/locations/us/ct/hartford/200-prospect-ave/store-362841/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w918083296",
+   "name": "Burger King",
+   "lat": 41.7516116,
+   "lng": -72.7146891,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "24h",
+    "Mon": "24h",
+    "Tue": "24h",
+    "Wed": "24h",
+    "Thu": "24h",
+    "Fri": "24h",
+    "Sat": "24h"
+   },
+   "source": "https://m.yelp.com/biz/burger-king-hartford-6",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w918083735",
+   "name": "IHOP",
+   "lat": 41.7508232,
+   "lng": -72.7176523,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-21:00",
+    "Mon": "06:00-21:00",
+    "Tue": "06:00-21:00",
+    "Wed": "06:00-21:00",
+    "Thu": "06:00-21:00",
+    "Fri": "06:00-21:00",
+    "Sat": "06:00-21:00"
+   },
+   "source": "https://restaurants.ihop.com/en-us/ct/west-hartford/breakfast-61-kane-street-3772",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w918085047",
+   "name": "Starbucks",
+   "lat": 41.751363,
+   "lng": -72.7163671,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "05:00-21:00",
+    "Mon": "05:00-21:00",
+    "Tue": "05:00-21:00",
+    "Wed": "05:00-21:00",
+    "Thu": "05:00-21:00",
+    "Fri": "05:00-21:00",
+    "Sat": "05:00-21:00"
+   },
+   "source": "https://www.ubereats.com/store/starbucks-town-center-west/UYbCMWUcQq-zlh0hhdEH-g",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w965806581",
+   "name": "Mickey's Oceanic Grill",
+   "lat": 41.7633103,
+   "lng": -72.652145,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "10:00-18:00",
+    "Tue": "10:00-18:00",
+    "Wed": "10:00-18:00",
+    "Thu": "10:00-18:00",
+    "Fri": "10:00-18:00",
+    "Sat": "11:00-16:00"
+   },
+   "source": "https://order.toasttab.com/online/mickeys-oceanic-grill-119-pitkin-st",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w1180263050",
+   "name": "McDonald's",
+   "lat": 41.7525267,
+   "lng": -72.7145498,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "04:00-01:00",
+    "Mon": "05:00-01:00",
+    "Tue": "05:00-01:00",
+    "Wed": "05:00-01:00",
+    "Thu": "05:00-01:00",
+    "Fri": "05:00-24:00",
+    "Sat": "24h"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/214-prospect-ave/1382.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w1545234168",
+   "name": "Chipotle",
+   "lat": 41.7521588,
+   "lng": -72.7157265,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:45-23:00",
+    "Mon": "10:45-23:00",
+    "Tue": "10:45-23:00",
+    "Wed": "10:45-23:00",
+    "Thu": "10:45-23:00",
+    "Fri": "10:45-23:00",
+    "Sat": "10:45-23:00"
+   },
+   "source": "https://locations.chipotle.com/ct/west-hartford/251-prospect-ave",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-the-foundry",
+   "name": "The Foundry",
+   "lat": 41.76608,
+   "lng": -72.66921,
+   "tz": "America/New_York",
+   "hours": {
+    "Tue": "11:30-13:30,16:00-21:00",
+    "Wed": "11:30-13:30,16:00-21:00",
+    "Thu": "11:30-13:30,16:00-21:00",
+    "Fri": "16:00-21:30",
+    "Sat": "17:00-21:30"
+   },
+   "source": "https://thefoundryct.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n9685500517",
+   "name": "The Place 2 Be",
+   "lat": 41.7313948,
+   "lng": -72.6746271,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:00-17:00",
+    "Mon": "07:00-17:00",
+    "Tue": "07:00-17:00",
+    "Wed": "07:00-17:00",
+    "Thu": "07:00-17:00",
+    "Fri": "07:00-17:00",
+    "Sat": "07:00-17:00"
+   },
+   "source": "https://www.place2bect.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8515368445",
+   "name": "Modern Pastry Shop",
+   "lat": 41.7381231,
+   "lng": -72.675224,
+   "tz": "America/New_York",
+   "hours": {
+    "Tue": "09:00-16:00",
+    "Wed": "09:00-16:00",
+    "Thu": "09:00-16:00",
+    "Fri": "09:00-16:00",
+    "Sat": "09:00-16:00",
+    "Sun": "09:00-15:00"
+   },
+   "source": "https://www.modernpastryshop.com/",
+   "checkedAt": "2026-12-01"
+  }
+ ]
+}

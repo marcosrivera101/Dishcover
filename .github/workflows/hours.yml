@@ -2,7 +2,11 @@ name: Opening hours
 
 # Fills in opening hours (OpenStreetMap first, then Google) so suggestions only show open places.
 # Monthly, because Google hours may only be kept for 30 days; also runnable by hand.
+# Pushing web-hours.json (hours read off restaurants' own sites) only loads that file.
 on:
+  push:
+    branches: [main]
+    paths: ["tools/menus/web-hours.json", "tools/menus/web-hours.mjs"]
   schedule:
     - cron: "0 11 1 * *"
   workflow_dispatch:
@@ -42,7 +46,10 @@ jobs:
           if [ -z "$SA" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret."; exit 1; fi
           echo "$SA" > sa.json
           npm install --no-audit --no-fund
+      - name: Hours from restaurants' own sites
+        run: node web-hours.mjs web-hours.json
       - name: Opening hours
+        if: github.event_name != 'push'
         env:
           MAPS_API_KEY: ${{ secrets.PLACES_SERVER_KEY || secrets.MAPS_API_KEY }}
           DRY: ${{ github.event.inputs.dry == 'yes' && '1' || '0' }}
