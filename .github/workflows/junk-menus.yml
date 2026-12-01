@@ -1,0 +1,44 @@
+name: Remove ad copy from menus
+
+# Takes sales-page text (ordering platforms' ads) out of menus already in the app.
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only report (yes/no)"
+        default: "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hand-menus
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tools/menus
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      GOOGLE_APPLICATION_CREDENTIALS: sa.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up
+        run: |
+          if [ -z "$SA" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret."; exit 1; fi
+          echo "$SA" > sa.json
+          npm install --no-audit --no-fund
+      - name: Remove ad copy
+        env:
+          DRY: ${{ github.event.inputs.dry == 'yes' && '1' || '0' }}
+        run: node junk-menus.mjs junk-report.json
+      - name: Clean up
+        if: always()
+        run: rm -f sa.json
