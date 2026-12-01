@@ -114,7 +114,7 @@ export function cleanItem(it) {
 
 // Ordering platforms (Menufy, Toast, ...) sometimes serve their own sales page instead of the menu.
 // That copy reads as sentences about guests, orders and marketing, never as dishes.
-const AD_WORDS = /\b(guests?|marketing|your (brand|site|website|menu|business|restaurant|checkout)|online (presence|sales|ordering)|delivery apps?|checkout|sign up|subscribe|newsletter|privacy policy|cookie (policy|settings)|accept (all )?cookies|terms of (use|service)|careers|franchis\w*|commissions?|platform|testimonials?|merchants?|free trial|book a demo|repeat business|orders a month|direct orders|flat[- ]rate|per order|% of sales|online sales|restaurant owners?|grow your|we help|powered by|chargebacks|refunds|log in|sign up or log in|no registration required|franchise opportunities|join our team|what our guests are saying)\b/i;
+const AD_WORDS = /\b(our guests|your guests|guests (order|search|are looking)|marketing|your (brand|site|website|menu|business|restaurant|checkout)|online (presence|sales|ordering)|delivery apps?|checkout|sign up|subscribe|newsletter|privacy policy|cookie (policy|settings)|accept (all )?cookies|terms of (use|service)|careers|franchis\w*|commissions?|ordering platform|testimonials?|free trial|book a demo|repeat business|orders a month|direct orders|flat[- ]rate|% of sales|online sales|restaurant owners?|grow your|we help|powered by|chargebacks|refunds|log in|sign up or log in|no registration required|franchise opportunities|join our team|what our guests are saying)\b/i;
 export function isAdCopy(it) {
   const name = (it.name ?? "").trim();
   const text = `${name} ${it.description ?? ""} ${it.section ?? ""}`;

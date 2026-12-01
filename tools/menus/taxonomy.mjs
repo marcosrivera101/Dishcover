@@ -3,7 +3,7 @@
 
 const DISH_RULES = [
   ["burger", /burger|whopper|baconator|big mac|quarter pounder|mcdouble|slamburger|smash\b|patty melt|dave's (single|double)/],
-  ["pizza", /pizza|calzone|stromboli|apizza|^(?!.*(apple|pecan|pumpkin|key lime|cream|\bpot\b|shepherd|spinach|sundae|cherry|sweet potato|chocolate|lemon|blueberry|peach|strawberry|berry|hand pie|turnover|mince|custard|sweet|dessert)).*\bpie\b/],
+  ["pizza", /(?<!mexican |taco |tostada )pizza(?!\s*(fries|rolls?|bites|logs|puffs|burger|bagels?|dip|egg ?rolls?|steak|sub|grinder|sandwich|wrap|chips|goldfish|flavored))|calzone|stromboli|apizza|^(?!.*(apple|pecan|pumpkin|key lime|cream|\bpot\b|shepherd|spinach|sundae|cherry|sweet potato|chocolate|lemon|blueberry|peach|strawberry|berry|hand pie|turnover|mince|custard|sweet|dessert)).*\bpie\b/],
   ["tacos", /taco|birria/],
   ["burrito", /burrito|quesadilla|chimichanga|enchilada|nachos|crunchwrap|chalupa|gordita|fajita/],
   ["sandwich", /sandwich|\bsub\b|grinder|hoagie|panini|\bwrap\b|cubano|\bclub\b|\bblt\b|b\.l\.t|\bmelt\b|\bhero\b|po' ?boy|croissan'wich|philly|cheesesteak|cheese steak|reuben|banh mi|gyro|torta|stacker|biscuit (sandwich|with (egg|sausage|bacon))/],
@@ -86,7 +86,7 @@ const DISH_CUISINE = [
   ["greek", /gyro|souvlaki|spanakopita|moussaka|tzatziki|greek/],
   ["middle eastern", /shawarma|falafel|hummus|kebab|kabob|tabbouleh|baba ganoush|kofta|baklava|manakish/],
   ["mediterranean", /shawarma|falafel|hummus|gyro|kebab|kabob|tabbouleh|tzatziki|greek salad/],
-  ["italian", /pizza|pasta|spaghetti|lasagn|ravioli|risotto|\bparm\b|parmigiana|calzone|bruschetta|tiramisu|cannol|gnocchi|carbonara|alfredo|arancini|caprese|piccata|marsala/],
+  ["italian", /(?<!mexican |taco |tostada )pizza|pasta|spaghetti|lasagn|ravioli|risotto|\bparm\b|parmigiana|calzone|bruschetta|tiramisu|cannol|gnocchi|carbonara|alfredo|arancini|caprese|piccata|marsala/],
   ["cajun", /cajun|jambalaya|gumbo|etouffee|étouffée|po' ?boy|crawfish|beignet/],
   ["soul food", /fried chicken|collard|mac (and|&) cheese|candied yam|cornbread|smothered|chicken (and|&) waffles|catfish|grits|black[- ]eyed peas/],
   ["african", /jollof|injera|fufu|suya|egusi|waakye/],

@@ -39,6 +39,9 @@ jobs:
         env:
           DRY: ${{ github.event.inputs.dry == 'yes' && '1' || '0' }}
         run: node junk-menus.mjs junk-report.json
+      - name: Recompute food types and diet tags
+        if: github.event.inputs.dry != 'yes'
+        run: node retag.mjs
       - name: Clean up
         if: always()
         run: rm -f sa.json
