@@ -16,6 +16,13 @@ data class ChangeEntry(val versionCode: Int, val version: String, val date: Stri
 object Changelog {
     val ALL = listOf(
         ChangeEntry(
+            7, "0.7", "December 2026",
+            listOf(
+                "Suggestions only show restaurants that are open right now, with when they close.",
+                "Restaurant pages show whether the place is open and when it opens or closes.",
+            ),
+        ),
+        ChangeEntry(
             6, "0.6", "November 2026",
             listOf(
                 "Updates install by themselves: Dishcover downloads new versions in the background and installs them when you leave the app. Allow installs once when asked.",

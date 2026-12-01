@@ -216,6 +216,12 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
             Text("$what for ${meal.label.lowercase()}", style = MaterialTheme.typography.headlineMedium)
             if (list.isEmpty() && (loadingNearby || loadingCat != null)) {
                 Finding("Finding ${if (category == null) "dishes" else catLabel(category).lowercase()} near you…")
+            } else if (list.isEmpty() && vm.lastAllClosed) {
+                EmptyState(
+                    "Nothing open near you right now",
+                    "Every place near you with ${if (category == null) "a menu" else catLabel(category).lowercase()} is closed at the moment. Try another meal or check back later.",
+                    "Browse restaurants",
+                ) { nav.navigate(Routes.PLACES) }
             } else if (list.isEmpty()) {
                 EmptyState(
                     "No ${if (category == null) "" else catLabel(category).lowercase() + " "}dishes near you yet",
@@ -223,7 +229,7 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
                     "Add a menu",
                 ) { nav.navigate(Routes.add()) }
             } else {
-                Note("${list.size} ${if (list.size == 1) "place" else "places"} near you, best first: your stars, then everyone's, then distance.")
+                Note("${list.size} open ${if (list.size == 1) "place" else "places"} near you, best first: your stars, then everyone's, then distance.")
                 list.forEachIndexed { i, s ->
                     Card(Modifier.testTag("suggestion"), onClick = { s.place?.let { nav.navigate(Routes.place(it.id)) } }) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -235,7 +241,8 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
                                 Spacer(Modifier.width(10.dp))
                                 Column {
                                     Text(s.placeName, style = MaterialTheme.typography.titleMedium)
-                                    s.distanceKm?.let { Note(Geo.miles(it)) }
+                                    val hours = app.godishcover.data.Hours.label(s.place)
+                                    Note(listOfNotNull(s.distanceKm?.let { Geo.miles(it) }, hours ?: "Hours not known yet").joinToString(" · "))
                                 }
                             }
                             s.dishes.forEach { v ->

@@ -291,6 +291,12 @@ fun PlaceScreen(vm: AppViewModel, nav: NavHostController, placeId: String) {
                     if (place != null) {
                         val dist = if (loc != null && (place.lat != 0.0 || place.lng != 0.0)) Geo.miles(Geo.distanceKm(loc!!, LatLng(place.lat, place.lng))) else null
                         Note(listOfNotNull(place.address.ifBlank { null }, dist).joinToString(" · "))
+                        app.godishcover.data.Hours.label(place)?.let { h ->
+                            Text(
+                                h, style = MaterialTheme.typography.bodyMedium,
+                                color = if (app.godishcover.data.Hours.isOpen(place) == true) Dc.Ink else Dc.Muted,
+                            )
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (place.ratingCount > 0) Tag("Everyone " + String.format("%.1f", place.average) + " · ${place.ratingCount} ${if (place.ratingCount == 1L) "review" else "reviews"}")
                             if (menu.isNotEmpty()) Tag("${menu.size} ${if (menu.size == 1) "dish" else "dishes"}")

@@ -31,6 +31,7 @@ import app.godishcover.data.DraftDish
 import app.godishcover.data.LatLng
 import app.godishcover.data.Place
 import app.godishcover.data.PlaceSuggestion
+import app.godishcover.data.Hours
 import app.godishcover.data.Profile
 import app.godishcover.data.Suggest
 import app.godishcover.data.AutoUpdate
@@ -319,10 +320,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Breakfast, lunch or dinner, from the clock until the person picks one on Today. */
     val meal = MutableStateFlow(mealNow)
 
+    /** True when the last [suggestions] call found dishes but every place serving them is closed now. */
+    var lastAllClosed = false
+        private set
+
     fun suggestions(category: String?): List<PlaceSuggestion> {
         val list = Suggest.rank(category, dishes.value, placeMap(), location.value, profile.value, myRatings.value, meal.value)
-        val sorted = if (settings.value.healthyFirst) list.sortedByDescending { Suggest.isHealthy(it.dish) } else list
-        return Suggest.places(sorted, placeMap())
+        val healthy = if (settings.value.healthyFirst) list.sortedByDescending { Suggest.isHealthy(it.dish) } else list
+        // Only places that are open now. Places whose hours we don't know yet come after the open ones.
+        val places = placeMap()
+        val now = System.currentTimeMillis()
+        val open = healthy.map { it to Hours.isOpen(places[it.dish.placeId], now) }.filter { it.second != false }
+        lastAllClosed = healthy.isNotEmpty() && open.isEmpty()
+        val sorted = open.sortedBy { if (it.second == true) 0 else 1 }.map { it.first }
+        return Suggest.places(sorted, places)
     }
 
     fun topRated(): List<DishView> = dishes.value.map { view(it) }

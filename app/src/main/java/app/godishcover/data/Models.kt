@@ -26,6 +26,15 @@ data class Place(
     var dishCount: Long = 0,
     /** Google lists it as permanently closed; kept only because people rated it. */
     var closed: Boolean = false,
+    /**
+     * Opening hours as [start, end, start, end, ...] in minutes from Sunday 00:00 local time
+     * (an overnight period ends past 10080). Empty when unknown. See [Hours].
+     */
+    var hours: List<Long> = emptyList(),
+    /** IANA time zone the hours are in, e.g. "America/New_York". */
+    var tz: String = "",
+    /** Where the hours came from: "osm" or "google". */
+    var hoursSource: String = "",
 )
 
 val Place.average: Double get() = if (ratingCount == 0L) 0.0 else ratingSum.toDouble() / ratingCount
