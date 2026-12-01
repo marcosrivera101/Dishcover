@@ -11,6 +11,7 @@
 //    30 days, so Google hours are refreshed (or cleared) after GOOGLE_DAYS. MAX_GOOGLE caps the
 //    lookups per run to stay inside the free monthly allowance. Stored Google place IDs make later
 //    refreshes a single Place Details call.
+// Hand-checked hours (hoursSource "web", written from web-hours.json by another step) are never touched here.
 // DRY=1 only reports.
 
 import admin from "firebase-admin";
@@ -133,7 +134,7 @@ const save = (p, data) => { writes.push([p.id, data]); Object.assign(p, data); }
 const del = admin.firestore.FieldValue.delete();
 
 // 1. OSM
-const osmDue = all.filter((p) => /^osm-[nwr]\d+$/.test(p.id) && p.hoursSource !== "google" && now - (p.osmHoursCheckedAt ?? 0) > OSM_DAYS * DAY);
+const osmDue = all.filter((p) => /^osm-[nwr]\d+$/.test(p.id) && !["google", "web"].includes(p.hoursSource) && now - (p.osmHoursCheckedAt ?? 0) > OSM_DAYS * DAY);
 console.log(`${all.length} places; ${osmDue.length} to check on OpenStreetMap`);
 for (let i = 0; i < osmDue.length; i += 400) {
   const chunk = osmDue.slice(i, i + 400);
