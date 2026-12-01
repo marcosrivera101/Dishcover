@@ -54,7 +54,7 @@ function fromOsm(value, p) {
 async function overpass(q) {
   for (const host of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter"]) {
     try {
-      const res = await fetch(host, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+      const res = await fetch(host, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "User-Agent": "Dishcover-hours/1.0 (+https://godishcover.web.app)" } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return (await res.json()).elements ?? [];
     } catch (e) { console.log(`overpass ${host}: ${e.message}`); await new Promise((r) => setTimeout(r, 15000)); }
@@ -140,9 +140,10 @@ for (let i = 0; i < osmDue.length; i += 400) {
   const chunk = osmDue.slice(i, i + 400);
   const ids = { n: [], w: [], r: [] };
   chunk.forEach((p) => ids[p.id[4]].push(p.id.slice(5)));
-  const q = `[out:json][timeout:120];(${["n", "w", "r"].filter((k) => ids[k].length).map((k) => `${{ n: "node", w: "way", r: "relation" }[k]}(id:${ids[k].join(",")});`).join("")});out tags;`;
+  const q = `[out:json][timeout:90];(${["n", "w", "r"].filter((k) => ids[k].length).map((k) => `${{ n: "node", w: "way", r: "relation" }[k]}(id:${ids[k].join(",")});`).join("")});out tags;`;
   const els = await overpass(q);
   if (!els) { console.log("OpenStreetMap unreachable; skipping this chunk"); continue; }
+  await new Promise((r) => setTimeout(r, 10000)); // be polite to the shared Overpass servers
   const tags = new Map(els.map((e) => [`osm-${e.type[0]}${e.id}`, e.tags ?? {}]));
   for (const p of chunk) {
     const v = tags.get(p.id)?.opening_hours;
