@@ -341,6 +341,336 @@
    "checkedAt": "2026-12-01"
   },
   {
+   "id": "osm-n8514929841",
+   "name": "Domino's",
+   "lat": 41.7398961,
+   "lng": -72.6841215,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:30-01:00",
+    "Mon": "10:30-01:00",
+    "Tue": "10:30-01:00",
+    "Wed": "10:30-01:00",
+    "Thu": "10:30-01:00",
+    "Fri": "10:30-02:00",
+    "Sat": "10:30-02:00"
+   },
+   "source": "https://pizza.dominos.com/connecticut/hartford/738-maple-ave",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8514929847",
+   "name": "Alebrijes Mexican Fusion",
+   "lat": 41.7391038,
+   "lng": -72.6845304,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "08:00-18:00",
+    "Mon": "08:00-20:00",
+    "Tue": "08:00-20:00",
+    "Wed": "08:00-20:00",
+    "Thu": "08:00-20:00",
+    "Fri": "08:00-20:00",
+    "Sat": "08:00-20:00"
+   },
+   "source": "https://alebrijesmexicankitchen.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8583838574",
+   "name": "West End Pizza",
+   "lat": 41.7663885,
+   "lng": -72.7080041,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:00-02:45",
+    "Mon": "10:00-02:45",
+    "Tue": "10:00-02:45",
+    "Wed": "10:00-03:45",
+    "Thu": "10:00-03:45",
+    "Fri": "10:00-03:45",
+    "Sat": "10:00-02:45"
+   },
+   "source": "https://westendpizzahartfordct.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8584445117",
+   "name": "Spice Venue",
+   "lat": 41.766818,
+   "lng": -72.6747943,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:30-22:00",
+    "Mon": "10:30-22:00",
+    "Tue": "10:30-22:00",
+    "Wed": "10:30-22:00",
+    "Thu": "10:30-22:00",
+    "Fri": "10:30-22:00",
+    "Sat": "10:30-22:00"
+   },
+   "source": "https://spicevenue.com/hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n8584465904",
+   "name": "Donde Julio Restaurant",
+   "lat": 41.7572118,
+   "lng": -72.6774638,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "07:30-16:00",
+    "Tue": "07:30-16:00",
+    "Wed": "07:30-16:00",
+    "Thu": "07:30-16:00",
+    "Fri": "07:30-16:00",
+    "Sat": "07:30-16:00"
+   },
+   "source": "https://www.dondejuliotogo.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n9156682891",
+   "name": "Bloom Bake Shop",
+   "lat": 41.767741,
+   "lng": -72.6744238,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "08:00-15:00",
+    "Tue": "08:00-16:00",
+    "Wed": "08:00-16:00",
+    "Thu": "08:00-16:00",
+    "Fri": "08:00-16:00",
+    "Sat": "08:00-16:00"
+   },
+   "source": "https://bloombakeshopct.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n9918229491",
+   "name": "Wendy's",
+   "lat": 41.7551198,
+   "lng": -72.7145175,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:00-03:30",
+    "Mon": "10:00-03:30",
+    "Tue": "10:00-03:30",
+    "Wed": "10:00-03:30",
+    "Thu": "10:00-03:30",
+    "Fri": "10:00-03:30",
+    "Sat": "10:00-03:30"
+   },
+   "source": "https://locations.wendys.com/united-states/ct/hartford/306-prospect-ave",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n10705766288",
+   "name": "Starbucks",
+   "lat": 41.7984825,
+   "lng": -72.7152944,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "12:00-19:00",
+    "Mon": "07:30-19:00",
+    "Tue": "07:30-19:00",
+    "Wed": "07:30-19:00",
+    "Thu": "07:30-19:00",
+    "Fri": "07:30-17:00"
+   },
+   "source": "https://www.starbucks.com/stores/22967-176905/ct/west-hartford/200-bloomfield-ave-west-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n11228947815",
+   "name": "American & Mexican Diner",
+   "lat": 41.7478595,
+   "lng": -72.6942032,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:00-16:00",
+    "Tue": "07:00-16:00",
+    "Wed": "07:00-16:00",
+    "Thu": "07:00-16:00",
+    "Fri": "07:00-16:00",
+    "Sat": "07:00-16:00"
+   },
+   "source": "https://m.yelp.com/biz/american-and-mexican-diner-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n11228991134",
+   "name": "The Brownstone",
+   "lat": 41.7671822,
+   "lng": -72.6753372,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "11:00-21:00",
+    "Tue": "11:00-21:00",
+    "Wed": "11:00-22:00",
+    "Thu": "11:00-24:00",
+    "Fri": "11:00-24:00",
+    "Sat": "11:00-24:00"
+   },
+   "source": "https://thebrownstonehartford.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n11558062615",
+   "name": "DoNo Cafe",
+   "lat": 41.7704847,
+   "lng": -72.6737756,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "09:00-15:00",
+    "Mon": "06:30-16:00",
+    "Tue": "06:30-16:00",
+    "Wed": "06:30-16:00",
+    "Thu": "06:30-16:00",
+    "Fri": "06:30-16:00",
+    "Sat": "08:00-16:00"
+   },
+   "source": "https://donocafe.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n12157915123",
+   "name": "Pond House Caf\u00e9",
+   "lat": 41.7762303,
+   "lng": -72.7182716,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "09:30-14:30",
+    "Fri": "11:30-15:00",
+    "Sat": "11:30-15:00"
+   },
+   "source": "https://pondhousecafe.com/contact/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-n13910920115",
+   "name": "Dunkin'",
+   "lat": 41.7900473,
+   "lng": -72.6621414,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "05:00-20:00",
+    "Mon": "04:30-21:00",
+    "Tue": "04:30-21:00",
+    "Wed": "04:30-21:00",
+    "Thu": "04:30-21:00",
+    "Fri": "04:30-21:00",
+    "Sat": "05:00-21:00"
+   },
+   "source": "https://www.dunkindonuts.com/locations/us/ct/hartford/129-weston-st/store-341502/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w146204402",
+   "name": "McDonald's",
+   "lat": 41.7876215,
+   "lng": -72.6621905,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:00-23:00",
+    "Mon": "06:00-23:00",
+    "Tue": "06:00-23:00",
+    "Wed": "06:00-23:00",
+    "Thu": "06:00-23:00",
+    "Fri": "06:00-23:00",
+    "Sat": "06:00-23:00"
+   },
+   "source": "https://www.mcdonalds.com/us/en-us/location/ct/hartford/98-weston-st/11886.html",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w156407962",
+   "name": "KFC",
+   "lat": 41.7663128,
+   "lng": -72.7083141,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-21:30",
+    "Mon": "11:00-21:30",
+    "Tue": "11:00-21:30",
+    "Wed": "11:00-21:30",
+    "Thu": "11:00-21:30",
+    "Fri": "11:00-22:00",
+    "Sat": "11:00-22:00"
+   },
+   "source": "https://locations.kfc.com/ct/hartford/501-farmington-avenue",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w156408434",
+   "name": "Burger King",
+   "lat": 41.766763,
+   "lng": -72.7094697,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "06:30-24:00",
+    "Mon": "06:30-24:00",
+    "Tue": "06:30-24:00",
+    "Wed": "06:30-24:00",
+    "Thu": "06:30-24:00",
+    "Fri": "06:30-24:00",
+    "Sat": "06:30-24:00"
+   },
+   "source": "https://www.bk.com/store-locator/store/849",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w161388888",
+   "name": "Dunn's River Jamaican Restaurant",
+   "lat": 41.7931148,
+   "lng": -72.6659411,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-20:00",
+    "Mon": "11:00-21:00",
+    "Tue": "10:30-21:00",
+    "Wed": "10:30-21:00",
+    "Thu": "10:30-21:00",
+    "Fri": "10:30-21:00",
+    "Sat": "10:30-21:00"
+   },
+   "source": "https://www.ubereats.com/store/dunns-river-jamaican-restaurant-hartford/uxbCzLrKRiW3U7erzYazfA",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w161815465",
+   "name": "Dunkin'",
+   "lat": 41.7673816,
+   "lng": -72.6966929,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "05:00-20:00",
+    "Mon": "05:00-20:00",
+    "Tue": "05:00-20:00",
+    "Wed": "05:00-20:00",
+    "Thu": "05:00-20:00",
+    "Fri": "05:00-20:00",
+    "Sat": "05:00-20:00"
+   },
+   "source": "https://www.dunkindonuts.com/locations/us/ct/hartford/255-farmington-ave/store-351262/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "osm-w221554363",
+   "name": "Arch Street Tavern",
+   "lat": 41.7617734,
+   "lng": -72.6708732,
+   "tz": "America/New_York",
+   "hours": {
+    "Wed": "18:00-01:00",
+    "Thu": "18:00-01:00",
+    "Fri": "18:00-01:00",
+    "Sat": "18:00-01:00"
+   },
+   "source": "https://www.archstreettavern.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
    "id": "osm-w409892982",
    "name": "McDonald's",
    "lat": 41.7421181,
@@ -692,6 +1022,233 @@
     "Sat": "17:00-21:30"
    },
    "source": "https://thefoundryct.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-yummy-yummy-chinese-restaurant",
+   "name": "Yummy Yummy Chinese Restaurant",
+   "lat": 41.73699,
+   "lng": -72.67495,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "12:00-23:00",
+    "Mon": "11:00-23:00",
+    "Tue": "11:00-23:00",
+    "Wed": "11:00-23:00",
+    "Thu": "11:00-23:00",
+    "Fri": "11:00-24:00",
+    "Sat": "11:00-24:00"
+   },
+   "source": "https://m.yelp.com/biz/yummy-yummy-chinese-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-fat-frank-s-pizza",
+   "name": "Fat Frank's Pizza",
+   "lat": 41.74269,
+   "lng": -72.67306,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-24:00",
+    "Mon": "10:30-24:00",
+    "Tue": "10:30-24:00",
+    "Wed": "10:30-24:00",
+    "Thu": "11:00-00:30",
+    "Fri": "11:00-00:30",
+    "Sat": "11:00-00:30"
+   },
+   "source": "https://www.ubereats.com/store/fat-franks-pizza/gYkwaTbpQ4C0bUyW_73hiQ",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-mo-s-midtown-restaurant",
+   "name": "Mo's Midtown Restaurant",
+   "lat": 41.76705,
+   "lng": -72.71154,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "07:30-13:30",
+    "Mon": "07:30-13:30",
+    "Tue": "07:30-13:30",
+    "Wed": "07:30-13:30",
+    "Thu": "07:30-13:30",
+    "Fri": "07:30-13:30",
+    "Sat": "07:30-13:30"
+   },
+   "source": "https://www.ubereats.com/store/mos-midtown-restaurant/Xkw_Ljv5XCqVZducxhTtug",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-vaughan-s-public-house",
+   "name": "Vaughan's Public House",
+   "lat": 41.76752,
+   "lng": -72.67434,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:30-01:00",
+    "Mon": "15:00-01:00",
+    "Tue": "11:30-01:00",
+    "Wed": "11:30-01:00",
+    "Thu": "11:30-01:00",
+    "Fri": "11:30-02:00",
+    "Sat": "11:30-02:00"
+   },
+   "source": "https://irishpublichouse.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-banana-brazil-grill",
+   "name": "Banana Brazil Grill",
+   "lat": 41.74695,
+   "lng": -72.7139,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-22:00",
+    "Mon": "11:00-22:00",
+    "Tue": "11:00-22:00",
+    "Wed": "11:00-22:00",
+    "Thu": "11:00-22:00",
+    "Fri": "11:00-22:00",
+    "Sat": "11:00-22:00"
+   },
+   "source": "https://bananabrazilgrill.com/locations",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-mofongo-restaurant",
+   "name": "MofonGo Restaurant",
+   "lat": 41.75856,
+   "lng": -72.7018,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-20:00",
+    "Mon": "11:00-20:00",
+    "Tue": "11:00-21:00",
+    "Wed": "11:00-21:00",
+    "Thu": "11:00-21:00",
+    "Fri": "11:00-22:00",
+    "Sat": "11:00-22:00"
+   },
+   "source": "https://parkvillemarket.com/vendor/mofongo/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-market-restaurant",
+   "name": "Market Restaurant",
+   "lat": 41.74644,
+   "lng": -72.65693,
+   "tz": "America/New_York",
+   "hours": {
+    "Mon": "06:00-13:30",
+    "Tue": "06:00-13:30",
+    "Wed": "06:00-13:30",
+    "Thu": "06:00-13:30",
+    "Fri": "06:00-13:30"
+   },
+   "source": "https://m.yelp.com/biz/the-market-restaurant-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-uncle-sky-s-bar-grill",
+   "name": "Uncle Sky's Bar & Grill",
+   "lat": 41.76791,
+   "lng": -72.67326,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "13:00-22:00",
+    "Mon": "16:00-23:00",
+    "Wed": "16:00-22:00",
+    "Thu": "16:00-23:00",
+    "Fri": "14:00-01:00",
+    "Sat": "14:00-24:00"
+   },
+   "source": "https://www.uncleskysbarandgrill.com/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-red-rock-tavern",
+   "name": "Red Rock Tavern",
+   "lat": 41.76368,
+   "lng": -72.68813,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:30-24:00",
+    "Mon": "11:00-01:00",
+    "Tue": "11:00-01:00",
+    "Wed": "11:00-01:00",
+    "Thu": "11:00-01:00",
+    "Fri": "11:00-01:00",
+    "Sat": "11:00-01:00"
+   },
+   "source": "https://www.redrocktavern.com/contact",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-parkville-market",
+   "name": "Parkville Market",
+   "lat": 41.75856,
+   "lng": -72.7018,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "11:00-20:00",
+    "Mon": "11:00-20:00",
+    "Tue": "11:00-21:00",
+    "Wed": "11:00-21:00",
+    "Thu": "11:00-21:00",
+    "Fri": "11:00-22:00",
+    "Sat": "11:00-22:00"
+   },
+   "source": "https://m.yelp.com/biz/parkville-market-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-peppercorn-s-grill",
+   "name": "Peppercorn's Grill",
+   "lat": 41.76036,
+   "lng": -72.67525,
+   "tz": "America/New_York",
+   "hours": {
+    "Tue": "16:00-22:00",
+    "Wed": "16:00-22:00",
+    "Thu": "16:00-22:00",
+    "Fri": "16:00-22:00",
+    "Sat": "16:00-22:00"
+   },
+   "source": "https://m.yelp.com/biz/peppercorns-grill-hartford",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-fire-by-forge",
+   "name": "Fire by Forge",
+   "lat": 41.76218,
+   "lng": -72.68694,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "10:00-15:00",
+    "Tue": "16:30-20:00",
+    "Wed": "09:00-11:00,16:30-21:00",
+    "Thu": "09:00-11:00,16:30-21:00",
+    "Fri": "09:00-11:00,16:30-21:00",
+    "Sat": "10:00-15:00,16:30-21:00"
+   },
+   "source": "https://www.firebyforge.com/menu-1/",
+   "checkedAt": "2026-12-01"
+  },
+  {
+   "id": "x-the-russell",
+   "name": "The Russell",
+   "lat": 41.76857,
+   "lng": -72.68071,
+   "tz": "America/New_York",
+   "hours": {
+    "Sun": "12:00-17:00",
+    "Tue": "17:00-23:00",
+    "Wed": "17:00-23:00",
+    "Thu": "17:00-23:00",
+    "Fri": "17:00-01:00",
+    "Sat": "17:00-01:00"
+   },
+   "source": "https://therussellct.com/downtown-hartford/",
    "checkedAt": "2026-12-01"
   },
   {
