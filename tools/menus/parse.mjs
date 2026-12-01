@@ -114,17 +114,17 @@ export function cleanItem(it) {
 
 // Ordering platforms (Menufy, Toast, ...) sometimes serve their own sales page instead of the menu.
 // That copy reads as sentences about guests, orders and marketing, never as dishes.
-const AD_WORDS = /\b(guests?|marketing|your (brand|site|website|menu|business|restaurant|checkout)|online (presence|sales|ordering)|delivery apps?|checkout|sign up|subscribe|newsletter|privacy policy|cookie (policy|settings)|accept (all )?cookies|terms of (use|service)|careers|franchis\w*|commissions?|platform|testimonials?|merchants?|free trial|book a demo|repeat business|orders a month|direct orders|flat[- ]rate|per order|% of sales|online sales|restaurant owners?|grow your|we help|powered by)\b/i;
+const AD_WORDS = /\b(guests?|marketing|your (brand|site|website|menu|business|restaurant|checkout)|online (presence|sales|ordering)|delivery apps?|checkout|sign up|subscribe|newsletter|privacy policy|cookie (policy|settings)|accept (all )?cookies|terms of (use|service)|careers|franchis\w*|commissions?|platform|testimonials?|merchants?|free trial|book a demo|repeat business|orders a month|direct orders|flat[- ]rate|per order|% of sales|online sales|restaurant owners?|grow your|we help|powered by|chargebacks|refunds|log in|sign up or log in|no registration required|franchise opportunities|join our team|what our guests are saying)\b/i;
 export function isAdCopy(it) {
   const name = (it.name ?? "").trim();
   const text = `${name} ${it.description ?? ""} ${it.section ?? ""}`;
-  return AD_WORDS.test(text) || /[a-z]{3}[.!]$/.test(name) && name.split(/\s+/).length >= 3;
+  return AD_WORDS.test(text);
 }
 /** Drops ad copy: single items that read like it, and whole sections that are mostly it. */
 export function dropAdCopy(items) {
   const bySection = new Map();
   for (const it of items) { const k = it.section ?? ""; const s = bySection.get(k) ?? { n: 0, ad: 0 }; s.n++; if (isAdCopy(it)) s.ad++; bySection.set(k, s); }
-  const kept = items.filter((it) => { const s = bySection.get(it.section ?? ""); return !isAdCopy(it) && !(it.section && s.ad * 2 >= s.n); });
+  const kept = items.filter((it) => { const s = bySection.get(it.section ?? ""); return !isAdCopy(it) && !(it.section && s.n >= 3 && s.ad * 2 >= s.n); });
   // Mostly ads overall: the page wasn't a menu at all.
   return kept.length < 3 || (items.length - kept.length) * 2 >= items.length ? [] : kept;
 }

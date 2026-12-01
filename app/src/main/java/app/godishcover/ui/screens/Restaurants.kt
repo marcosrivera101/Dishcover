@@ -69,9 +69,13 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
     val byPlace = remember(dishes) { dishes.groupBy { it.placeId } }
     fun dist(p: Place) = loc?.let { Geo.distanceKm(it, LatLng(p.lat, p.lng)) }
     fun rating(p: Place) = if (p.ratingCount > 0) p.ratingSum.toDouble() / p.ratingCount else 0.0
+    // A place counts for a food type when it's that kind of restaurant, or when that food is a real part
+    // of its menu (a fifth of it, at least 3 dishes), not when one item mentions it (Taco Bell's Mexican Pizza).
     fun serves(p: Place, c: String): Boolean {
+        if (p.cuisine.lowercase().split(';', ',', ' ').any { it.trim() == c }) return true
         val ds = byPlace[p.id].orEmpty()
-        return ds.any { c in it.categories } || p.cuisine.lowercase().split(';', ',', ' ').any { it.trim() == c }
+        val n = ds.count { c in it.categories }
+        return n >= 3 && n * 5 >= ds.size
     }
 
     val shown = places.asSequence()
