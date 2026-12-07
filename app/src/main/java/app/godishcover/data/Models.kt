@@ -63,6 +63,8 @@ data class Dish(
     var confirmedAt: Long = 0,
     var ratingSum: Long = 0,
     var ratingCount: Long = 0,
+    /** How many people crowned this dish the best of its kind. See [Crowns]. */
+    var crownCount: Long = 0,
 )
 
 val Dish.average: Double get() = if (ratingCount == 0L) 0.0 else ratingSum.toDouble() / ratingCount

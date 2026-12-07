@@ -25,6 +25,8 @@ import app.godishcover.data.NewsItem
 import app.godishcover.data.Release
 import app.godishcover.data.Settings
 import app.godishcover.data.average
+import app.godishcover.data.Crown
+import app.godishcover.data.Crowns
 import app.godishcover.data.Dish
 import app.godishcover.data.DishView
 import app.godishcover.data.DraftDish
@@ -94,6 +96,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val places = repo.places
     val dishes = repo.dishes
     val myRatings = repo.myRatings
+    val myCrowns = repo.myCrowns
+
+    /** Asked after a rating: move the user's crown for this item from another place to this dish? */
+    data class CrownOffer(val dish: Dish, val current: Crown, val stars: Int, val currentStars: Int?)
+    val crownOffer = MutableStateFlow<CrownOffer?>(null)
 
     val location = MutableStateFlow<LatLng?>(null)
     val usingRealLocation = MutableStateFlow(false)
@@ -311,9 +318,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun view(d: Dish): DishView =
         Suggest.view(d, placeMap()[d.placeId], location.value, profile.value, myRatings.value)
+            .let { withCrown(it) }
+
+    private fun withCrown(v: DishView): DishView =
+        if (myCrowns.value.values.any { it.dishId == v.dish.id }) v.copy(myCrown = true) else v
+
+    /** The user's crown for the item [d] is, wherever it is. */
+    fun crownFor(d: Dish): Crown? = myCrowns.value[Crowns.key(d)] ?: myCrowns.value.values.firstOrNull { it.dishId == d.id }
 
     fun ranked(category: String?): List<DishView> {
-        val list = Suggest.rank(category, dishes.value, placeMap(), location.value, profile.value, myRatings.value)
+        val list = Suggest.rank(category, dishes.value, placeMap(), location.value, profile.value, myRatings.value).map { withCrown(it) }
         return if (settings.value.healthyFirst) list.sortedByDescending { Suggest.isHealthy(it.dish) } else list
     }
 
@@ -325,7 +339,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     fun suggestions(category: String?): List<PlaceSuggestion> {
-        val list = Suggest.rank(category, dishes.value, placeMap(), location.value, profile.value, myRatings.value, meal.value)
+        val list = Suggest.rank(category, dishes.value, placeMap(), location.value, profile.value, myRatings.value, meal.value).map { withCrown(it) }
         val healthy = if (settings.value.healthyFirst) list.sortedByDescending { Suggest.isHealthy(it.dish) } else list
         // Only places that are open now. Places whose hours we don't know yet come after the open ones.
         val places = placeMap()
@@ -406,7 +420,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun rate(d: Dish, stars: Int, text: String, share: Boolean, done: () -> Unit) = launchBusy {
         repo.rate(d, stars, text, share)
+        // Rated another place's version of an item they crowned, as high or higher: offer to move the crown.
+        val crown = myCrowns.value[Crowns.key(d)]
+        val crownedStars = crown?.let { myRatings.value[it.dishId]?.stars }
+        if (crown != null && Crowns.shouldOffer(d, stars, crown, crownedStars)) crownOffer.value = CrownOffer(d, crown, stars, crownedStars)
         done()
+    }
+
+    fun crown(d: Dish) = launchBusy { repo.crown(d) }
+    fun uncrown(d: Dish) = launchBusy { repo.uncrown(d) }
+    fun answerCrownOffer(move: Boolean) {
+        val offer = crownOffer.value ?: return
+        crownOffer.value = null
+        if (move) crown(offer.dish)
     }
 
     suspend fun reviews(dishId: String) = repo.reviews(dishId)
