@@ -62,7 +62,7 @@ async function lookup(p) {
 async function remove(p) {
   const ref = db.collection("places").doc(p.id);
   const ds = await db.collection("dishes").where("placeId", "==", p.id).get();
-  const rated = (p.ratingCount ?? 0) > 0 || ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0);
+  const rated = (p.ratingCount ?? 0) > 0 || ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0 || (d.get("crownCount") ?? 0) > 0);
   if (rated) { await ref.set({ closed: true }, { merge: true }); return "hidden"; }
   const feed = await db.collection("feed").where("placeId", "==", p.id).get();
   const refs = [...ds.docs, ...feed.docs].map((d) => d.ref).concat(ref);

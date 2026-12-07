@@ -36,6 +36,7 @@ class DemoRepo(private val context: Context? = null) : Repo {
     override val dishes = MutableStateFlow<List<Dish>>(emptyList())
     override val myRatings = MutableStateFlow<Map<String, Rating>>(emptyMap())
     override val myPlaceRatings = MutableStateFlow<Map<String, Rating>>(emptyMap())
+    override val myCrowns = MutableStateFlow<Map<String, Crown>>(emptyMap())
     override val feed = MutableStateFlow<List<FeedItem>>(emptyList())
     private val reviews = mutableMapOf<String, MutableList<Rating>>()
     private val placeReviewsMap = mutableMapOf<String, MutableList<Rating>>()
@@ -56,9 +57,11 @@ class DemoRepo(private val context: Context? = null) : Repo {
         profile.value = null
         myRatings.value = emptyMap()
         myPlaceRatings.value = emptyMap()
+        myCrowns.value = emptyMap()
     }
 
     override suspend fun deleteAccount() {
+        myCrowns.value.values.forEach { c -> bumpCrowns(c.dishId, -1) }
         reviews.values.forEach { list -> list.removeAll { it.userId == user.value?.id } }
         signOut()
     }
@@ -144,6 +147,26 @@ class DemoRepo(private val context: Context? = null) : Repo {
                     .copy(dishId = dish.id, dishName = dish.name, stars = stars, text = text.take(500)),
             )
         }
+    }
+
+    override suspend fun crown(dish: Dish) {
+        val me = user.value ?: return
+        val key = Crowns.key(dish)
+        val old = myCrowns.value[key]
+        if (old?.dishId == dish.id) return
+        if (old != null) bumpCrowns(old.dishId, -1)
+        bumpCrowns(dish.id, 1)
+        myCrowns.value = myCrowns.value + (key to Crown(me.id, dish.id, key, Crowns.label(dish), dish.placeId, dish.placeName, dish.name, System.currentTimeMillis()))
+    }
+
+    override suspend fun uncrown(dish: Dish) {
+        val had = myCrowns.value.values.any { it.dishId == dish.id }
+        myCrowns.value = myCrowns.value.filterValues { it.dishId != dish.id }
+        if (had) bumpCrowns(dish.id, -1)
+    }
+
+    private fun bumpCrowns(dishId: String, by: Int) {
+        dishes.value = dishes.value.map { if (it.id == dishId) it.copy(crownCount = (it.crownCount + by).coerceAtLeast(0)) else it }
     }
 
     override suspend fun ratePlace(place: Place, stars: Int, text: String, shareToFeed: Boolean) {
@@ -369,6 +392,8 @@ class DemoRepo(private val context: Context? = null) : Repo {
                     allergens = if ("Shake" in n || "Latte" in n || "Pancake" in n) listOf("Milk") else emptyList(),
                     createdBy = "sample", createdByName = "Dishcover", createdAt = 0, confirmedAt = System.currentTimeMillis(),
                     ratingSum = Math.round(avg * count), ratingCount = count,
+                    // Sample crowns from other people, so the menu shows how counts look.
+                    crownCount = if (k % 3 == 0) (k % 4 + 1).toLong() else 0L,
                 )
             }
         }

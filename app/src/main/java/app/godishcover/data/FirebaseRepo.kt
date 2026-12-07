@@ -28,6 +28,7 @@ import kotlinx.coroutines.tasks.await
  *   places/{id}               restaurants, with gh4 geohash for nearby queries
  *   dishes/{id}               dishes, with gh4 copied from their place, plus ratingSum/ratingCount
  *   ratings/{dishId}_{uid}    one rating per user per dish
+ *   crowns/{dishId}_{uid}     a user's crown on a dish (one per user per item key), counted in dishes/{id}.crownCount
  *   flags, reports            create-only moderation queues
  */
 class FirebaseRepo : Repo {
@@ -43,6 +44,7 @@ class FirebaseRepo : Repo {
     override val dishes = MutableStateFlow<List<Dish>>(emptyList())
     override val myRatings = MutableStateFlow<Map<String, Rating>>(emptyMap())
     override val myPlaceRatings = MutableStateFlow<Map<String, Rating>>(emptyMap())
+    override val myCrowns = MutableStateFlow<Map<String, Crown>>(emptyMap())
     override val feed = MutableStateFlow<List<FeedItem>>(emptyList())
     override val stats = MutableStateFlow(Stats())
     private var statsListener: com.google.firebase.firestore.ListenerRegistration? = null
@@ -64,6 +66,7 @@ class FirebaseRepo : Repo {
                 profile.value = null
                 myRatings.value = emptyMap()
                 myPlaceRatings.value = emptyMap()
+                myCrowns.value = emptyMap()
             } else {
                 scope.launch { runCatching { loadMine(fu.uid) } }
             }
@@ -77,6 +80,8 @@ class FirebaseRepo : Repo {
         myRatings.value = rs.documents.mapNotNull { it.toObject(Rating::class.java) }.associateBy { it.dishId }
         val prs = db.collection("placeRatings").whereEqualTo("userId", uid).get().await()
         myPlaceRatings.value = prs.documents.mapNotNull { it.toObject(Rating::class.java) }.associateBy { it.dishId }
+        val cs = db.collection("crowns").whereEqualTo("userId", uid).get().await()
+        myCrowns.value = cs.documents.mapNotNull { it.toObject(Crown::class.java) }.associateBy { it.key }
     }
 
     override suspend fun signInWithGoogleIdToken(idToken: String) {
@@ -125,6 +130,11 @@ class FirebaseRepo : Repo {
                     )
                 }.await()
             }
+        }
+        val crowns = db.collection("crowns").whereEqualTo("userId", me).get().await().documents
+        for (doc in crowns) {
+            val c = doc.toObject(Crown::class.java) ?: continue
+            runCatching { takeCrownOff(c.dishId, me) }
         }
         val posts = db.collection("feed").whereEqualTo("userId", me).get().await().documents
         for (doc in posts) runCatching { doc.reference.delete().await() }
@@ -340,6 +350,71 @@ class FirebaseRepo : Repo {
             val place = places.value.firstOrNull { it.id == dish.placeId } ?: Place(id = dish.placeId, name = dish.placeName, gh4 = dish.gh4)
             addFeed(feedFor(place, FeedType.REVIEW).copy(dishId = dish.id, dishName = dish.name, stars = r.stars, text = r.text))
         }
+    }
+
+    override suspend fun crown(dish: Dish) {
+        val me = uid()
+        val key = Crowns.key(dish)
+        val crowns = db.collection("crowns")
+        val newRef = crowns.document("${dish.id}_$me")
+        val dishRef = db.collection("dishes").document(dish.id)
+        val c = Crown(me, dish.id, key, Crowns.label(dish), dish.placeId, dish.placeName, dish.name, System.currentTimeMillis())
+        // The crowns this one replaces: the user's other crowns for the same item.
+        val olds = crowns.whereEqualTo("userId", me).get().await().documents
+            .filter { it.getString("key") == key && it.getString("dishId") != dish.id }
+        val moved = mutableListOf<String>()
+        var added = false
+        db.runTransaction { tx ->
+            moved.clear()
+            val had = tx.get(newRef).exists()
+            val oldDishes = olds.map { o -> tx.get(db.collection("dishes").document(o.getString("dishId").orEmpty().ifBlank { "-" })) }
+            olds.zip(oldDishes).forEach { (o, d) ->
+                tx.delete(o.reference)
+                // A dish removed from its menu has nothing left to count.
+                if (d.exists() && (d.getLong("crownCount") ?: 0L) > 0L) {
+                    tx.update(d.reference, "crownCount", FieldValue.increment(-1L))
+                    moved += d.id
+                }
+            }
+            tx.set(newRef, c)
+            if (!had) tx.update(dishRef, "crownCount", FieldValue.increment(1L))
+            added = !had
+        }.await()
+        myCrowns.value = myCrowns.value + (key to c)
+        dishes.value = dishes.value.map {
+            when {
+                it.id == dish.id && added -> it.copy(crownCount = it.crownCount + 1)
+                it.id in moved -> it.copy(crownCount = (it.crownCount - 1).coerceAtLeast(0))
+                else -> it
+            }
+        }
+    }
+
+    override suspend fun uncrown(dish: Dish) {
+        val me = uid()
+        val removed = takeCrownOff(dish.id, me)
+        myCrowns.value = myCrowns.value.filterValues { it.dishId != dish.id }
+        if (removed) dishes.value = dishes.value.map { if (it.id == dish.id) it.copy(crownCount = (it.crownCount - 1).coerceAtLeast(0)) else it }
+    }
+
+    /** Deletes the user's crown on a dish and takes it off the dish's count. Returns whether the count went down. */
+    private suspend fun takeCrownOff(dishId: String, me: String): Boolean {
+        val ref = db.collection("crowns").document("${dishId}_$me")
+        val dishRef = db.collection("dishes").document(dishId)
+        var counted = false
+        db.runTransaction { tx ->
+            val crown = tx.get(ref)
+            val d = tx.get(dishRef)
+            counted = false
+            if (crown.exists()) {
+                tx.delete(ref)
+                if (d.exists() && (d.getLong("crownCount") ?: 0L) > 0L) {
+                    tx.update(dishRef, "crownCount", FieldValue.increment(-1L))
+                    counted = true
+                }
+            }
+        }.await()
+        return counted
     }
 
     override suspend fun ratePlace(place: Place, stars: Int, text: String, shareToFeed: Boolean) {

@@ -24,7 +24,7 @@ const placeUpdates = [];
 for (const [placeId, list] of byPlace) {
   list.sort((a, b) => (a.menuIndex ?? 0) - (b.menuIndex ?? 0));
   const kept = new Set(dropAdCopy(list).map((x) => x.id));
-  const out = list.filter((x) => !kept.has(x.id) && !(x.ratingCount > 0));
+  const out = list.filter((x) => !kept.has(x.id) && !(x.ratingCount > 0) && !(x.crownCount > 0));
   if (out.length < 3) continue;
   report.places.push({ placeId, place: list[0].placeName, dishes: list.length, removed: out.length, sample: out.slice(0, 6).map((x) => x.name) });
   out.forEach((x) => del.push(x.ref));

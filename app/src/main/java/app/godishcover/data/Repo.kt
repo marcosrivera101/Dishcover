@@ -14,6 +14,8 @@ interface Repo {
     /** The signed-in user's own ratings, by dish id and by place id. */
     val myRatings: StateFlow<Map<String, Rating>>
     val myPlaceRatings: StateFlow<Map<String, Rating>>
+    /** The signed-in user's crowns, by item key ([Crowns.key]). */
+    val myCrowns: StateFlow<Map<String, Crown>>
     /** The "what's new" feed loaded so far, newest first. */
     val feed: StateFlow<List<FeedItem>>
     /** The signed-in user's points, level and badges. */
@@ -44,6 +46,10 @@ interface Repo {
 
     suspend fun rate(dish: Dish, stars: Int, text: String, shareToFeed: Boolean)
     suspend fun reviews(dishId: String): List<Rating>
+    /** Crowns [dish] the best of its kind, moving the user's crown from any other dish of the same kind. */
+    suspend fun crown(dish: Dish)
+    /** Takes the user's crown off [dish]. */
+    suspend fun uncrown(dish: Dish)
     suspend fun ratePlace(place: Place, stars: Int, text: String, shareToFeed: Boolean)
     suspend fun placeReviews(placeId: String): List<Rating>
     suspend fun flagDish(dish: Dish, reason: String)

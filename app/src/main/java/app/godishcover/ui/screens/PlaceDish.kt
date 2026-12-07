@@ -78,6 +78,9 @@ import app.godishcover.data.Rating
 import app.godishcover.data.average
 import app.godishcover.ui.AppViewModel
 import app.godishcover.ui.Chip
+import app.godishcover.ui.CrownTags
+import app.godishcover.ui.othersCrowns
+import app.godishcover.data.Crowns
 import app.godishcover.ui.ChipFlow
 import app.godishcover.ui.Dc
 import app.godishcover.ui.DishRow
@@ -189,11 +192,12 @@ private fun MenuItemRow(v: DishView, onClick: () -> Unit) {
             Text(d.description, style = MaterialTheme.typography.bodySmall, color = Dc.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         val healthy = Suggest.isHealthy(d)
-        if (v.myStars != null || v.wanted || d.ratingCount > 0 || healthy || v.allergyHit) {
+        if (v.myStars != null || v.wanted || d.ratingCount > 0 || healthy || v.allergyHit || v.myCrown || d.crownCount > 0) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 v.myStars?.let { Tag("You $it★", TagKind.You) }
                 if (v.wanted && v.myStars == null) Tag("Want to try", TagKind.Try)
                 if (d.ratingCount > 0) Tag("Everyone " + String.format("%.1f", d.average) + " (${d.ratingCount})")
+                CrownTags(v)
                 if (healthy) Tag("Healthy pick", TagKind.Try)
                 if (v.allergyHit) Tag("Lists your allergy", TagKind.Low)
             }
@@ -211,7 +215,11 @@ private fun PopularCard(v: DishView, onClick: () -> Unit) {
     ) {
         Thumb(v.dish.name, size = 44, emoji = FoodArt.forDish(v.dish.name, v.dish.categories), photo = app.godishcover.data.FoodPhotos.forDish(v.dish.name))
         Text(menuName(v.dish.name), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text("★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount}", style = MaterialTheme.typography.labelMedium, color = Dc.Wine)
+        Text(
+            "★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount}" +
+                (if (v.myCrown) " · 👑 yours" else "") + v.othersCrowns().let { if (it > 0) " · 👑 $it" else "" },
+            style = MaterialTheme.typography.labelMedium, color = Dc.Wine,
+        )
     }
 }
 
@@ -228,7 +236,8 @@ fun PlaceScreen(vm: AppViewModel, nav: NavHostController, placeId: String) {
     val user by vm.user.collectAsState()
     val busy by vm.busy.collectAsState()
     val loc by vm.location.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val deps = listOf(ratings)
+    val crowns by vm.myCrowns.collectAsState()
+    @Suppress("UNUSED_VARIABLE") val deps = listOf(ratings, crowns)
     LaunchedEffect(placeId) { vm.loadPlaceDishes(placeId) }
     val place = places.firstOrNull { it.id == placeId }
     val menu = dishes.filter { it.placeId == placeId }
@@ -400,8 +409,11 @@ private val FLAG_REASONS = listOf(
 fun DishScreen(vm: AppViewModel, nav: NavHostController, dishId: String) {
     val dishes by vm.dishes.collectAsState()
     val ratings by vm.myRatings.collectAsState()
+    val crowns by vm.myCrowns.collectAsState()
+    val offer by vm.crownOffer.collectAsState()
     val user by vm.user.collectAsState()
     val busy by vm.busy.collectAsState()
+    @Suppress("UNUSED_VARIABLE") val deps = listOf(crowns)
     val dish = dishes.firstOrNull { it.id == dishId }
     if (dish == null) {
         Column(Modifier.fillMaxSize()) {
@@ -487,6 +499,8 @@ fun DishScreen(vm: AppViewModel, nav: NavHostController, dishId: String) {
                 busy = busy,
             )
 
+            CrownSection(v, vm.crownFor(dish), busy, onCrown = { vm.crown(dish) }, onUncrown = { vm.uncrown(dish) })
+
             if (reviews.isNotEmpty()) SectionTitle("Reviews")
             reviews.forEach { r ->
                 ReviewCard(
@@ -508,6 +522,10 @@ fun DishScreen(vm: AppViewModel, nav: NavHostController, dishId: String) {
         }
     }
 
+    offer?.let { o ->
+        if (o.dish.id == dish.id) MoveCrownDialog(o, onAnswer = { vm.answerCrownOffer(it) })
+    }
+
     if (flagOpen) {
         AlertDialog(
             onDismissRequest = { flagOpen = false },
@@ -527,6 +545,49 @@ fun DishScreen(vm: AppViewModel, nav: NavHostController, dishId: String) {
             dismissButton = { TextButton(onClick = { flagOpen = false }) { Text("Cancel", color = Dc.Muted) } },
         )
     }
+}
+
+private fun lowerFirst(s: String) = s.replaceFirstChar { it.lowercase() }
+
+/** Crown this dish the best of its kind, or see where the user's crown for it is. */
+@Composable
+private fun CrownSection(v: DishView, crown: app.godishcover.data.Crown?, busy: Boolean, onCrown: () -> Unit, onUncrown: () -> Unit) {
+    val dish = v.dish
+    val item = lowerFirst(crown?.label?.ifBlank { null } ?: Crowns.label(dish))
+    SectionTitle("👑 Best $item")
+    val others = v.othersCrowns()
+    if (others > 0) {
+        Note("$others ${if (others == 1L) "person" else "people"} crowned this the best $item.")
+    }
+    when {
+        v.myCrown -> {
+            Note("You crowned this the best $item you've had.")
+            SecondaryButton("Take my crown back", onClick = { if (!busy) onUncrown() }, modifier = Modifier.fillMaxWidth())
+        }
+        crown != null && crown.dishId != dish.id -> {
+            Note("Your crown for the best $item is at ${crown.placeName}.")
+            PrimaryButton("Move my crown here", onClick = onCrown, enabled = !busy, busy = busy)
+        }
+        else -> {
+            Note("The best $item you've had? Give it your crown. You get one crown for each dish.")
+            PrimaryButton("Crown it", onClick = onCrown, enabled = !busy, busy = busy)
+        }
+    }
+}
+
+@Composable
+private fun MoveCrownDialog(o: AppViewModel.CrownOffer, onAnswer: (Boolean) -> Unit) {
+    val item = lowerFirst(o.current.label.ifBlank { Crowns.label(o.dish) })
+    val here = o.dish.placeName.ifBlank { "this place" }
+    val there = o.current.placeName.ifBlank { "your other pick" }
+    val compare = if (o.currentStars != null) "You gave $here ${o.stars}★ and $there ${o.currentStars}★." else "You gave $here ${o.stars}★."
+    AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        title = { Text("Move your crown?") },
+        text = { Text("$there has your crown for the best $item. $compare Give $here the crown instead?") },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text("Move crown", color = Dc.Wine) } },
+        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text("Keep $there", color = Dc.Muted) } },
+    )
 }
 
 @Composable

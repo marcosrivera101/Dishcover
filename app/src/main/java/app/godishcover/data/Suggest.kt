@@ -7,6 +7,8 @@ data class DishView(
     val wanted: Boolean,
     val sunk: Boolean,
     val allergyHit: Boolean,
+    /** The signed-in user crowned this dish the best of its kind. */
+    val myCrown: Boolean = false,
 )
 
 data class PlaceSuggestion(val place: Place?, val placeName: String, val distanceKm: Double?, val dishes: List<DishView>)

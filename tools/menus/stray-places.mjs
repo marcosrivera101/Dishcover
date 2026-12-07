@@ -13,7 +13,7 @@ for (const p of places.docs) {
   const lng = p.get("lng"), lat = p.get("lat");
   if (!(lng > -30 || lat < 15) || (p.get("ratingCount") ?? 0) > 0) continue;
   const ds = await db.collection("dishes").where("placeId", "==", p.id).get();
-  if (ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0)) continue;
+  if (ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0 || (d.get("crownCount") ?? 0) > 0)) continue;
   const feed = await db.collection("feed").where("placeId", "==", p.id).get();
   const refs = [...ds.docs, ...feed.docs].map((d) => d.ref).concat(p.ref);
   for (let i = 0; i < refs.length; i += 400) {

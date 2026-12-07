@@ -111,7 +111,7 @@ async function main() {
     const drop = [];
     for (const p of seed.places) {
       const ds = await db.collection("dishes").where("placeId", "==", p.id).get();
-      for (const d of ds.docs) if (!keep.has(d.id) && d.get("createdBy") === BOT.id && (d.get("ratingCount") ?? 0) === 0) drop.push(d.ref);
+      for (const d of ds.docs) if (!keep.has(d.id) && d.get("createdBy") === BOT.id && (d.get("ratingCount") ?? 0) === 0 && (d.get("crownCount") ?? 0) === 0) drop.push(d.ref);
     }
     await commitAll(drop.map((r) => (b) => b.delete(r)));
     dropped = drop.length;
@@ -126,7 +126,7 @@ async function main() {
     const snap = await ref.get();
     if (!snap.exists || (snap.get("ratingCount") ?? 0) > 0) continue;
     const ds = await db.collection("dishes").where("placeId", "==", id).get();
-    if (ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0)) continue;
+    if (ds.docs.some((d) => (d.get("ratingCount") ?? 0) > 0 || (d.get("crownCount") ?? 0) > 0)) continue;
     const fs_ = await db.collection("feed").where("placeId", "==", id).get();
     await commitAll([...ds.docs, ...fs_.docs].map((d) => (b) => b.delete(d.ref)).concat((b) => b.delete(ref)));
     retired++;

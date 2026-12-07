@@ -164,7 +164,7 @@ fun ChipFlow(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
-enum class TagKind { Plain, You, Try, Low }
+enum class TagKind { Plain, You, Try, Low, Crown }
 
 @Composable
 fun Tag(label: String, kind: TagKind = TagKind.Plain) {
@@ -172,6 +172,7 @@ fun Tag(label: String, kind: TagKind = TagKind.Plain) {
         TagKind.You -> Dc.WineTint to Dc.WineDark
         TagKind.Try -> Dc.GreenTint to Dc.GreenInk
         TagKind.Low -> Dc.AmberTint to Dc.AmberInk
+        TagKind.Crown -> Dc.AmberTint to Dc.AmberInk
         TagKind.Plain -> Dc.TagBg to Dc.TagInk
     }
     Text(
@@ -192,8 +193,23 @@ fun DishTags(v: DishView, showCount: Boolean = false) {
         if (d.ratingCount > 0) {
             Tag("Everyone " + String.format("%.1f", d.average) + if (showCount) " (${d.ratingCount})" else "")
         } else Tag("No ratings yet")
+        CrownTags(v)
         if (Suggest.isHealthy(d)) Tag("Healthy pick", TagKind.Try)
         if (v.allergyHit) Tag("Lists your allergy", TagKind.Low)
+    }
+}
+
+/** Crowns other people gave a dish, not counting the user's own. */
+fun DishView.othersCrowns(): Long = (dish.crownCount - if (myCrown) 1 else 0).coerceAtLeast(0)
+
+/** "Your crown" and how many other people crowned the dish the best of its kind. */
+@Composable
+fun CrownTags(v: DishView) {
+    if (v.myCrown) Tag("👑 Your crown", TagKind.You)
+    val others = v.othersCrowns()
+    if (others > 0) {
+        val noun = if (others == 1L) "crown" else "crowns"
+        Tag("👑 $others ${if (v.myCrown) "more" else noun}", TagKind.Crown)
     }
 }
 
