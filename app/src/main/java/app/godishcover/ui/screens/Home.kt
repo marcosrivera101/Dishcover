@@ -95,8 +95,16 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     // so Today scrolls and responds to taps smoothly.
     val lists by androidx.compose.runtime.produceState<HomeLists?>(null, dishes, ratings, loc, placesNow, profile, settings.radiusMi, settings.healthyFirst, meal) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            val picks = vm.suggestions(null).mapNotNull { s -> s.dishes.firstOrNull()?.let { it to s.place } }.take(8)
-            HomeLists(picks, vm.trending().take(10), vm.topRated(), vm.wantToTry(), vm.healthyPicks().take(10))
+            var open = true
+            var picks = vm.suggestions(null).mapNotNull { s -> s.dishes.firstOrNull()?.let { it to s.place } }.take(8)
+            if (picks.isEmpty()) {
+                // Late at night nothing is open: still show the best picks, for later.
+                open = false
+                val ranked = vm.ranked(null).filter { app.godishcover.data.Suggest.fitsMeal(it.dish, meal, null) }
+                picks = app.godishcover.data.Suggest.places(ranked, vm.placeMap(), maxPlaces = 8)
+                    .mapNotNull { s -> s.dishes.firstOrNull()?.let { it to s.place } }
+            }
+            HomeLists(picks, open, vm.trending().take(10), vm.topRated(), vm.wantToTry(), vm.healthyPicks().take(10))
         }
     }
     val go: (String) -> Unit = { id -> nav.navigate(Routes.dish(id)) }
@@ -166,7 +174,11 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         } else {
             if (l.picks.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeader("Top picks for ${meal.label.lowercase()}", "Open now, ranked by your ratings and everyone else's")
+                    SectionHeader(
+                        "Top picks for ${meal.label.lowercase()}",
+                        if (l.picksOpen) "Open now, ranked by your ratings and everyone else's"
+                        else "Nothing near you is open right now. The best for later:",
+                    )
                     CardRow {
                         itemsIndexed(l.picks, key = { _, p -> p.first.dish.id }) { i, (v, place) ->
                             HeroDishCard(v, i + 1, place, onClick = { place?.let { nav.navigate(Routes.place(it.id)) } ?: go(v.dish.id) })
@@ -318,6 +330,7 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
 
 private class HomeLists(
     val picks: List<Pair<app.godishcover.data.DishView, app.godishcover.data.Place?>>,
+    val picksOpen: Boolean,
     val trending: List<app.godishcover.data.DishView>,
     val top: List<app.godishcover.data.DishView>,
     val want: List<app.godishcover.data.DishView>,

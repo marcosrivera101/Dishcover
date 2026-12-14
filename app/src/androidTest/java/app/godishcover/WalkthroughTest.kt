@@ -117,7 +117,7 @@ class WalkthroughTest {
         shot("suggestions")
         rule.onAllNodesWithTag("suggestion").onFirst().performClick()
         rule.waitForIdle()
-        waitFor("Rate this place")
+        waitFor("Search this menu")
         shot("restaurant")
         rule.waitUntilAtLeastOneExists(hasTestTag("dish"), 15_000)
         rule.onAllNodesWithTag("dish").onFirst().performClick()
