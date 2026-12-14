@@ -244,17 +244,11 @@ fun FeedScreen(vm: AppViewModel, nav: NavHostController) {
 
 @Composable
 private fun TrendingStrip(list: List<DishView>, nav: NavHostController) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Trending near you", style = MaterialTheme.typography.titleMedium)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Trending near you", style = MaterialTheme.typography.titleLarge)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(list, key = { it.dish.id }) { v ->
-                Card(Modifier.width(200.dp), onClick = { nav.navigate(Routes.dish(v.dish.id)) }) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(v.dish.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(v.dish.placeName, style = MaterialTheme.typography.bodySmall, color = Dc.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Tag("★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount} ratings", TagKind.You)
-                    }
-                }
+                app.godishcover.ui.DishCard(v, onClick = { nav.navigate(Routes.dish(v.dish.id)) }, width = 150.dp)
             }
         }
     }
