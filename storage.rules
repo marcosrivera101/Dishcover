@@ -10,6 +10,10 @@ service firebase.storage {
         && request.resource.contentType.matches('image/jpeg');
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
+    // Restaurants' dish photos, copied here by tools/menus/dish-photos.mjs (server only writes).
+    match /dishes/{file} {
+      allow read: if true;
+    }
     // App builds for the in-app update.
     match /releases/{file} {
       allow read: if true;

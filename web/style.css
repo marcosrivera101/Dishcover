@@ -64,3 +64,5 @@ textarea { min-height: 80px; resize: vertical; }
 @keyframes sh { to { background-position: -200% 0; } }
 .get { display: block; text-align: center; margin-top: 18px; color: var(--muted); font-size: 13px; }
 [hidden] { display: none !important; }
+.hero { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; margin-top: 8px; background: #eee; }
+.thumb img.food { width: 100%; height: 100%; object-fit: cover; }

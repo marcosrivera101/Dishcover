@@ -21,7 +21,7 @@ const UA = { "User-Agent": "Dishcover menu import (godishcover.com)" };
 const lines = fs.readFileSync(inp, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const head = lines.shift().map((h) => String(h).toLowerCase());
 const col = (name) => head.findIndex((h) => h.startsWith(name));
-const C = { r: col("restaurant"), a: col("address"), cu: col("cuisine"), cat: col("category"), d: col("dish"), desc: col("description"), p: col("price"), src: col("source") };
+const C = { r: col("restaurant"), a: col("address"), cu: col("cuisine"), cat: col("category"), d: col("dish"), desc: col("description"), p: col("price"), ph: col("photo"), src: col("source") };
 
 // Group rows by restaurant + address.
 const byPlace = new Map();
@@ -114,7 +114,10 @@ for (const p of byPlace.values()) {
     const id = `${place.id}-${slug(c.name)}`;
     if (seen.has(id)) continue;
     seen.add(id);
+    // The restaurant's own photo of the dish; photos/mirror.mjs copies it to our storage.
+    const photo = String(r[C.ph] ?? "").trim();
     dishes.push({
+      ...(/^https?:\/\//.test(photo) ? { photoSrc: photo } : {}),
       id, placeId: place.id, name: c.name, description: c.description ?? "", price, section: c.section ?? "",
       categories: categorize(c.name, c.description, p.cuisine + " " + p.name, c.section),
       tags: tagsFor(c.name, c.description, p.cuisine), allergens: allergensFor(c.name, c.description),

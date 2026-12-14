@@ -7,6 +7,7 @@
     "firebase-admin": "12.7.0",
     "playwright": "1.49.1",
     "geo-tz": "8.1.11",
-    "opening_hours": "3.16.0"
+    "opening_hours": "3.16.0",
+    "sharp": "0.33.5"
   }
 }

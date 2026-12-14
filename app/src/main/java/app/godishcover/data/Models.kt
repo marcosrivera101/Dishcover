@@ -63,7 +63,12 @@ data class Dish(
     var confirmedAt: Long = 0,
     var ratingSum: Long = 0,
     var ratingCount: Long = 0,
+    /** The restaurant's own photo of this dish, copied to our storage (blank when there is none). */
+    var photoUrl: String = "",
 )
+
+/** The restaurant's own photo first, else a shared photo for common dishes, else none. */
+val Dish.photo: String? get() = photoUrl.ifBlank { null } ?: FoodPhotos.forDish(name)
 
 val Dish.average: Double get() = if (ratingCount == 0L) 0.0 else ratingSum.toDouble() / ratingCount
 

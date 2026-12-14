@@ -1,5 +1,7 @@
 name: Dish photos
 
+# copy: copies restaurants' own dish photos (town sheets' Photo URL, chain-photos.tsv) to Storage
+#       (tools/menus/dish-photos.mjs; retry=yes tries failed ones again). Also runs after every town sheet load.
 # count: lists the most common dishes (attached to the test-builds release as top-dishes.txt).
 # add: downloads generated dish photos (name=url per line), adds the see-through "AI" mark,
 #      saves them to web/dishes/ and commits, so the website serves them to the app.
@@ -7,11 +9,14 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "count or add"
+        description: "count, add or copy"
         default: "count"
       urls:
         description: "add: name=url pairs, one per line"
         default: ""
+      retry:
+        description: "copy: also retry photos that failed before (yes/no)"
+        default: "no"
 
 permissions:
   contents: write
@@ -19,11 +24,25 @@ permissions:
 jobs:
   photos:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Copy restaurant dish photos
+        if: github.event.inputs.task == 'copy'
+        working-directory: tools/menus
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: sa.json
+          RETRY: ${{ github.event.inputs.retry == 'yes' && '1' || '0' }}
+        run: |
+          echo "$SA" > sa.json
+          npm install --no-audit --no-fund
+          node dish-photos.mjs; s=$?
+          rm -f sa.json
+          exit $s
       - name: Count dishes
         if: github.event.inputs.task == 'count'
         working-directory: tools/menus

@@ -1,5 +1,7 @@
 package app.godishcover.ui.screens
 
+import app.godishcover.data.photo
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
@@ -28,6 +30,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -209,7 +212,7 @@ private fun PopularCard(v: DishView, onClick: () -> Unit) {
             .clickable(onClick = onClick).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Thumb(v.dish.name, size = 44, emoji = FoodArt.forDish(v.dish.name, v.dish.categories), photo = app.godishcover.data.FoodPhotos.forDish(v.dish.name))
+        Thumb(v.dish.name, size = 44, emoji = FoodArt.forDish(v.dish.name, v.dish.categories), photo = v.dish.photo)
         Text(menuName(v.dish.name), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text("★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount}", style = MaterialTheme.typography.labelMedium, color = Dc.Wine)
     }
@@ -451,6 +454,19 @@ fun DishScreen(vm: AppViewModel, nav: NavHostController, dishId: String) {
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (dish.photoUrl.isNotBlank()) {
+                var photoFailed by remember(dish.photoUrl) { mutableStateOf(false) }
+                if (!photoFailed) {
+                    coil.compose.AsyncImage(
+                        model = dish.photoUrl, contentDescription = "Photo of ${dish.name}",
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                            .clip(RoundedCornerShape(16.dp)).background(Dc.Line),
+                        onState = { if (it is coil.compose.AsyncImagePainter.State.Error) photoFailed = true },
+                    )
+                    Text("Photo from ${dish.placeName}'s menu", style = MaterialTheme.typography.labelSmall, color = Dc.Muted)
+                }
+            }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(dish.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
                 Text(dish.price, style = MaterialTheme.typography.titleLarge, color = Dc.Muted)

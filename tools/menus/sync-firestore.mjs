@@ -61,7 +61,7 @@ async function main() {
   for (const d of seed.dishes) {
     if (existingDishes.has(d.id)) {
       // Keep ratings; refresh only what the menu reader decides.
-      ops.push((b) => b.set(db.collection("dishes").doc(d.id), { categories: d.categories, tags: d.tags ?? [], allergens: d.allergens ?? [], menuIndex: menuIndex.get(d.id), ...(d.section ? { section: d.section.slice(0, 60) } : {}) }, { merge: true }));
+      ops.push((b) => b.set(db.collection("dishes").doc(d.id), { categories: d.categories, tags: d.tags ?? [], allergens: d.allergens ?? [], menuIndex: menuIndex.get(d.id), ...(d.section ? { section: d.section.slice(0, 60) } : {}), ...(d.photoSrc ? { photoSrc: d.photoSrc } : {}) }, { merge: true }));
       continue;
     }
     const p = placeById.get(d.placeId);
@@ -72,6 +72,7 @@ async function main() {
       b.set(db.collection("dishes").doc(d.id), {
         placeId: d.placeId, placeName: p.name, gh4: geohash(p.lat, p.lng), name: d.name.slice(0, 80), description: d.description ?? "", section: (d.section ?? "").slice(0, 60), menuIndex: menuIndex.get(d.id),
         categories: d.categories, price: (d.price ?? "").slice(0, 20), allergens: d.allergens ?? [], tags: d.tags ?? [],
+        ...(d.photoSrc ? { photoSrc: d.photoSrc } : {}),
         createdBy: BOT.id, createdByName: "Dishcover", createdAt: now, confirmedAt: now, lastRatedAt: 0, ratingSum: 0, ratingCount: 0,
       }),
     );

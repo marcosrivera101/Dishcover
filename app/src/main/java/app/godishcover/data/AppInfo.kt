@@ -16,6 +16,14 @@ data class ChangeEntry(val versionCode: Int, val version: String, val date: Stri
 object Changelog {
     val ALL = listOf(
         ChangeEntry(
+            8, "0.8", "December 2026",
+            listOf(
+                "Real dish photos: thousands of dishes now show the restaurant's own photo, on the list and big on the dish page.",
+                "17 more towns: Avon, Bloomfield, Bristol, Enfield, Farmington, Meriden, Middletown, New Britain, New Haven, Newington, Norwalk, Rocky Hill, Simsbury, South Windsor, Southington, Wethersfield and Windsor.",
+                "Fuller menus for Hartford, West Hartford, Manchester and Glastonbury.",
+            ),
+        ),
+        ChangeEntry(
             7, "0.7", "December 2026",
             listOf(
                 "Suggestions only show restaurants that are open right now, with when they close.",

@@ -1,5 +1,7 @@
 package app.godishcover.ui
 
+import app.godishcover.data.photo
+
 import app.godishcover.data.FoodArt
 import androidx.compose.ui.platform.testTag
 
@@ -289,7 +291,7 @@ val LocalPlacePhotos = androidx.compose.runtime.staticCompositionLocalOf<app.god
 fun DishRow(v: DishView, showPlace: Boolean = true, onClick: () -> Unit) {
     Card(Modifier.testTag("dish"), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Thumb(v.dish.name, emoji = FoodArt.forDish(v.dish.name, v.dish.categories), photo = app.godishcover.data.FoodPhotos.forDish(v.dish.name))
+            Thumb(v.dish.name, emoji = FoodArt.forDish(v.dish.name, v.dish.categories), photo = v.dish.photo)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {

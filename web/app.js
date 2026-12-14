@@ -173,7 +173,7 @@ function restaurants() {
 function dishRow(d, showPlace = true) {
   const mine = S.mine[d.id]?.stars;
   return `<a class="card row" href="#/dish/${encodeURIComponent(d.id)}">
-    ${thumb(dishArt(d))}
+    ${d.photoUrl ? `<div class="thumb"><img class="food" loading="lazy" src="${esc(d.photoUrl)}" alt="" onerror="this.replaceWith(document.createTextNode('${dishArt(d)}'))"></div>` : thumb(dishArt(d))}
     <div class="grow"><div class="title">${esc(d.name)}</div>
     <div class="muted">${[showPlace ? esc(d.placeName) : "", d.price ? esc(d.price) : "", d.ratingCount > 0 ? `<span class="stars">★ ${avg(d).toFixed(1)}</span> (${d.ratingCount})` : "Not rated yet", mine ? `You: ${mine}★` : ""].filter(Boolean).join(" · ")}</div></div>
   </a>`;
@@ -215,7 +215,7 @@ async function dish(id) {
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const mine = reviews.find((r) => r.userId === S.user.uid);
   let stars = mine?.stars ?? 0;
-  view.innerHTML = `<div class="row" style="margin-top:8px">${thumb(dishArt(d))}<div class="grow"><h1 style="margin:0">${esc(d.name)}</h1>
+  view.innerHTML = `${d.photoUrl ? `<img class="hero" src="${esc(d.photoUrl)}" alt="" onerror="this.remove()">` : ""}<div class="row" style="margin-top:8px">${thumb(dishArt(d))}<div class="grow"><h1 style="margin:0">${esc(d.name)}</h1>
       <a class="muted" href="#/place/${encodeURIComponent(d.placeId)}">${esc(d.placeName)}</a></div></div>
     ${d.description ? `<p>${esc(d.description)}</p>` : ""}
     <p>${(d.tags ?? []).map((t) => `<span class="tag">${esc(label(t))}</span>`).join("")}${d.price ? ` <b>${esc(d.price)}</b>` : ""}</p>
