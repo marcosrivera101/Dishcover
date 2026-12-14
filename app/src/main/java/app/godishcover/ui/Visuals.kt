@@ -47,6 +47,7 @@ import app.godishcover.data.FoodArt
 import app.godishcover.data.FoodPhotos
 import app.godishcover.data.Geo
 import app.godishcover.data.average
+import app.godishcover.data.photo
 
 /*
  * The photo-led pieces of the app's look: food pictures with a soft dark fade for text, cards
@@ -182,7 +183,7 @@ fun MoodTile(label: String, photo: String?, emoji: String, onClick: () -> Unit, 
 fun HeroDishCard(v: DishView, rank: Int, place: app.godishcover.data.Place?, onClick: () -> Unit, width: Dp = 290.dp) {
     val d = v.dish
     Box(Modifier.width(width).height(210.dp).clip(RoundedCornerShape(24.dp)).pressable(onClick = onClick)) {
-        FoodImage(FoodPhotos.forDish(d.name), FoodArt.forDish(d.name, d.categories), d.name, Modifier.fillMaxSize(), emojiSize = 72)
+        FoodImage(d.photo, FoodArt.forDish(d.name, d.categories), d.name, Modifier.fillMaxSize(), emojiSize = 72)
         BottomFade(0.85f)
         Text(
             "#$rank", style = MaterialTheme.typography.labelLarge, color = Color.White,
@@ -212,7 +213,7 @@ fun DishCard(v: DishView, onClick: () -> Unit, width: Dp = 168.dp) {
     val d = v.dish
     Column(Modifier.width(width).pressable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(18.dp))) {
-            FoodImage(FoodPhotos.forDish(d.name), FoodArt.forDish(d.name, d.categories), d.name, Modifier.fillMaxSize(), emojiSize = 48)
+            FoodImage(d.photo, FoodArt.forDish(d.name, d.categories), d.name, Modifier.fillMaxSize(), emojiSize = 48)
             if (d.price.isNotBlank()) {
                 Text(
                     d.price, style = MaterialTheme.typography.labelMedium, color = Color.White,

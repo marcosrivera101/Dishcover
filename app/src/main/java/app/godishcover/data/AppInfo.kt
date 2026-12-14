@@ -16,6 +16,16 @@ data class ChangeEntry(val versionCode: Int, val version: String, val date: Stri
 object Changelog {
     val ALL = listOf(
         ChangeEntry(
+            9, "0.9", "December 2026",
+            listOf(
+                "A new Today: what's new at the big chains comes first (limited-time items and new lineups, updated all day), then top picks, cravings and photo shelves.",
+                "Opens much faster and scrolls smoother: a fully optimized build, and the app shows what it already has while it checks for new menus.",
+                "Tabs keep your place when you switch between them.",
+                "Search also finds dishes by kind of food: \"burger\" finds every burger.",
+                "Optional alerts for big new items at the major chains (Settings, Alerts).",
+            ),
+        ),
+        ChangeEntry(
             8, "0.8", "December 2026",
             listOf(
                 "Real dish photos: thousands of dishes now show the restaurant's own photo, on the list and big on the dish page.",
