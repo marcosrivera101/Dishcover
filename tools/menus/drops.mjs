@@ -180,7 +180,7 @@ async function main() {
   for (const [chain, names] of CHAINS) {
     const found = await news(chain, names);
     log(`${chain}: ${found.length} menu headlines`);
-    heads.push(...found.slice(0, 8));
+    heads.push(...found.slice(0, 12));
     await sleep(800);
   }
   // Same headline syndicated by many sites: keep one.
