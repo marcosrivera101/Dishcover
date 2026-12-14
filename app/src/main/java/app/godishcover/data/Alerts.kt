@@ -19,6 +19,7 @@ import com.google.firebase.messaging.RemoteMessage
  *   near_place_<gh4> a new restaurant in that area
  *   near_menu_<gh4>  new dishes at a place in that area
  *   place_<id>       new dishes at a saved restaurant
+ *   chain_drops      a big new or limited-time item at a major chain (opens Today)
  * The phone follows the topics that match its Settings and area.
  */
 object Alerts {
@@ -44,6 +45,7 @@ object Alerts {
             if (s.alertsNewMenus) cells.forEach { want += "near_menu_$it" }
         }
         if (s.alertsSaved) savedPlaces.take(50).forEach { want += "place_$it" }
+        if (s.alertsChains) want += "chain_drops"
         val had = prefs.getString("topics")?.split(',')?.filter { it.isNotBlank() }?.toSet().orEmpty()
         runCatching {
             val fm = FirebaseMessaging.getInstance()
@@ -61,7 +63,7 @@ class AlertService : FirebaseMessagingService() {
         Alerts.ensureChannel(this)
         val open = PendingIntent.getActivity(
             this, 0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open", "feed"),
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open", message.data["open"] ?: "feed"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(this, Alerts.CHANNEL)

@@ -115,7 +115,8 @@ fun DishcoverRoot(openFeed: Boolean, onOpenedFeed: () -> Unit, vm: AppViewModel 
     val settings by vm.settings.collectAsState()
     val msg by vm.message.collectAsState()
     val ctx = LocalContext.current
-    var splashDone by remember { mutableStateOf(false) }
+    // Saveable, so turning the phone or switching theme doesn't replay the splash.
+    var splashDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(msg) {
         msg?.let {
@@ -179,7 +180,7 @@ private fun MainNav(vm: AppViewModel, openFeed: Boolean, onOpenedFeed: () -> Uni
         vm.refreshLocation()
     }
     LaunchedEffect(Unit) {
-        if (vm.hasLocationPermission()) vm.refreshLocation()
+        if (vm.hasLocationPermission()) vm.start()
         else askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
         vm.loadNews()
     }
@@ -297,9 +298,11 @@ private fun BottomBar(nav: NavHostController, vm: AppViewModel) {
             NavigationBarItem(
                 selected = selected,
                 onClick = {
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.startDestinationId) { saveState = false }
+                    if (!selected) nav.navigate(tab.route) {
+                        // Each tab keeps its scroll position and screen when you come back to it.
+                        popUpTo(nav.graph.startDestinationId) { saveState = true }
                         launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 icon = {

@@ -145,6 +145,11 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
+    // New and limited-time items at the big chains, written by the "New at the chains" job.
+    match /drops/{id} {
+      allow read: if signedIn();
+    }
+
     match /flags/{id} {
       allow create: if signedIn() && request.resource.data.by == me();
     }

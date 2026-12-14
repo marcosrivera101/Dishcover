@@ -35,7 +35,7 @@ object Categories {
         "Neapolitan pizza", "New Haven apizza", "Steamed cheeseburger",
     )
 
-    private val SPECIAL = mapOf("bbq" to "BBQ", "pho" to "Pho")
+    private val SPECIAL = mapOf("bbq" to "BBQ", "pho" to "Pho", "puerto rican" to "Puerto Rican", "middle eastern" to "Middle Eastern")
     fun label(cat: String): String = SPECIAL[cat] ?: cat.replaceFirstChar { it.uppercase() }
 
     /** Diet tags a dish can carry. "healthy" powers Healthy picks. */

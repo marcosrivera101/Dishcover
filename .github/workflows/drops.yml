@@ -1,0 +1,46 @@
+name: New at the chains
+
+# Keeps "New at the chains" on Today current: new and limited-time items at the biggest chains,
+# from the last two weeks of food news. Every 3 hours, or by hand (dry=yes only prints).
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only print what it finds (yes/no)"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drops
+  cancel-in-progress: false
+
+jobs:
+  drops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/menus
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GOOGLE_APPLICATION_CREDENTIALS: sa.json
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up
+        run: |
+          if [ -z "$SA" ]; then echo "No FIREBASE_SERVICE_ACCOUNT secret."; exit 1; fi
+          echo "$SA" > sa.json
+          npm install --no-audit --no-fund
+      - name: Find new chain items
+        env:
+          DRY: ${{ github.event.inputs.dry == 'yes' && '1' || '' }}
+        run: node drops.mjs

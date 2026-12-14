@@ -65,12 +65,15 @@ fun SplashScreen(onDone: () -> Unit) {
             plateScale.snapTo(1f); plateTurn.snapTo(0f); plateAlpha.snapTo(1f); nameAlpha.snapTo(1f); nameRise.snapTo(0f)
             delay(500)
         } else {
-            launch { plateAlpha.animateTo(1f, tween(250)) }
-            launch { plateTurn.animateTo(0f, tween(900, easing = FastOutSlowInEasing)) }
-            plateScale.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
-            launch { nameRise.animateTo(0f, tween(450, easing = FastOutSlowInEasing)) }
-            nameAlpha.animateTo(1f, tween(450))
-            delay(450)
+            // About a second in all: long enough to feel finished, short enough not to be in the way.
+            // The app loads behind it.
+            launch { plateAlpha.animateTo(1f, tween(180)) }
+            launch { plateTurn.animateTo(0f, tween(650, easing = FastOutSlowInEasing)) }
+            launch { plateScale.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)) }
+            delay(250)
+            launch { nameRise.animateTo(0f, tween(380, easing = FastOutSlowInEasing)) }
+            nameAlpha.animateTo(1f, tween(380))
+            delay(300)
         }
         onDone()
     }

@@ -172,6 +172,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavHostController) {
             SettingRow("New places nearby") { Toggle(s.alertsNewPlaces) { v -> if (v) wantAlerts(); vm.setSettings { it.copy(alertsNewPlaces = v) } } }
             SettingRow("New dishes on menus nearby") { Toggle(s.alertsNewMenus) { v -> if (v) wantAlerts(); vm.setSettings { it.copy(alertsNewMenus = v) } } }
             SettingRow("New dishes at places I saved") { Toggle(s.alertsSaved) { v -> if (v) wantAlerts(); vm.setSettings { it.copy(alertsSaved = v) } } }
+            SettingRow("Big new items at the major chains", "Like a new Taco Bell lineup or a holiday box. A couple a week at most.") { Toggle(s.alertsChains) { v -> if (v) wantAlerts(); vm.setSettings { it.copy(alertsChains = v) } } }
             if (vm.repo.isDemo) Note("Alerts turn on when the app is connected to the server.")
             TextButton(onClick = {
                 runCatching {

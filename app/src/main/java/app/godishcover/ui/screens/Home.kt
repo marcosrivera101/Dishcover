@@ -65,7 +65,17 @@ import app.godishcover.ui.TagKind
 import app.godishcover.data.average
 import app.godishcover.ui.Card
 import app.godishcover.ui.catLabel
+import app.godishcover.ui.CardRow
+import app.godishcover.ui.DishCard
+import app.godishcover.ui.HeroDishCard
+import app.godishcover.ui.MoodTile
+import app.godishcover.ui.SearchPill
+import app.godishcover.ui.SectionHeader
+import app.godishcover.ui.Segmented
+import app.godishcover.ui.pressable
+import androidx.compose.foundation.lazy.itemsIndexed
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     // Collected so the screen updates when data arrives.
@@ -76,119 +86,158 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     val loc by vm.location.collectAsState()
     val real by vm.usingRealLocation.collectAsState()
     val meal by vm.meal.collectAsState()
-    var mood by rememberSaveable(meal) { mutableStateOf(Categories.defaultMood(meal)) }
-    var moreMoods by rememberSaveable { mutableStateOf(false) }
+    var allFoods by rememberSaveable { mutableStateOf(false) }
     val name = profile?.publicName.orEmpty().substringBefore(' ')
     val placesNow by vm.places.collectAsState()
     val settings by vm.settings.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val deps = listOf(dishes, ratings, loc, placesNow, settings)
+
+    // Ranking thousands of dishes is done off the main thread, and only when the data changes,
+    // so Today scrolls and responds to taps smoothly.
+    val lists by androidx.compose.runtime.produceState<HomeLists?>(null, dishes, ratings, loc, placesNow, profile, settings.radiusMi, settings.healthyFirst, meal) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val picks = vm.suggestions(null).mapNotNull { s -> s.dishes.firstOrNull()?.let { it to s.place } }.take(8)
+            HomeLists(picks, vm.trending().take(10), vm.topRated(), vm.wantToTry(), vm.healthyPicks().take(10))
+        }
+    }
+    val go: (String) -> Unit = { id -> nav.navigate(Routes.dish(id)) }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Wordmark(30.dp)
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Dc.Wine, modifier = Modifier.size(18.dp))
-            Text(
-                if (real) "Near you" else "Hartford, CT",
-                style = MaterialTheme.typography.labelMedium, color = Dc.Muted,
-            )
-        }
-        Text(meal.greeting + if (name.isNotBlank()) ", $name." else ".", style = MaterialTheme.typography.bodyLarge, color = Dc.Muted)
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Dc.White)
-                .border(1.dp, Dc.Line, RoundedCornerShape(20.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Categories.Meal.entries.forEach { m -> Chip(m.label, on = m == meal, onClick = { vm.meal.value = m }) }
-            }
-            Text("What are you in the mood for?", style = MaterialTheme.typography.headlineSmall)
-            Note("Your favorites first, then ${meal.hint}. Tap More for every kind of food.")
-            val likes = profile?.likes.orEmpty().filter { it in Categories.ALL }
-            val quick = (likes.take(4) + Categories.moodsFor(meal)).distinct()
-            ChipFlow {
-                quick.forEach { m ->
-                    Chip(if (m.isEmpty()) "Surprise me" else catLabel(m), on = m == mood, onClick = { mood = m })
-                }
-                if (!moreMoods && mood.isNotEmpty() && mood !in quick) Chip(catLabel(mood), on = true, onClick = {})
-                Chip(if (moreMoods) "Fewer" else "More…", on = false, onClick = { moreMoods = !moreMoods })
-            }
-            AnimatedVisibility(moreMoods) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Categories.GROUPS.forEach { (title, cats) ->
-                        Text(title, style = MaterialTheme.typography.labelLarge, color = Dc.Muted)
-                        ChipFlow {
-                            cats.filter { it !in quick }.forEach { m -> Chip(catLabel(m), on = m == mood, onClick = { mood = m }) }
-                        }
-                    }
-                }
-            }
-            PrimaryButton(
-                "Show me places for " + if (mood.isEmpty()) "anything good" else catLabel(mood).lowercase(),
-                onClick = { nav.navigate(Routes.suggest(mood.ifEmpty { null })) },
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SecondaryButton("Healthy picks", onClick = { nav.navigate(Routes.search(healthy = true)) }, modifier = Modifier.weight(1f))
-            SecondaryButton("Share a bite", onClick = { nav.navigate(Routes.post()) }, modifier = Modifier.weight(1f))
-        }
-
-        val trending = vm.trending().take(8)
-        if (trending.isNotEmpty()) {
-            SectionTitle("Trending near you")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(trending, key = { it.dish.id }) { v ->
-                    Card(Modifier.width(200.dp), onClick = { nav.navigate(Routes.dish(v.dish.id)) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(v.dish.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(v.dish.placeName, style = MaterialTheme.typography.bodySmall, color = Dc.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Tag("★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount} ratings", TagKind.You)
-                        }
-                    }
-                }
-            }
-        }
-
-        val top = vm.topRated()
-        val want = vm.wantToTry()
-        val healthy = vm.healthyPicks().take(3)
-        if (top.isNotEmpty()) {
+        // Header
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("Your top-rated nearby", Modifier.weight(1f))
-                TextButton(onClick = { nav.navigate(Routes.search()) }) { Text("See all", color = Dc.Wine) }
+                Wordmark(26.dp)
+                Spacer(Modifier.weight(1f))
+                Row(
+                    Modifier.clip(CircleShape).background(Dc.White).border(1.dp, Dc.Line, CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Dc.Wine, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (real) "Near you" else "Hartford, CT", style = MaterialTheme.typography.labelMedium, color = Dc.Ink)
+                }
             }
-            top.forEach { v -> DishRow(v) { nav.navigate(Routes.dish(v.dish.id)) } }
-        }
-        if (want.isNotEmpty()) {
-            SectionTitle("On your want-to-try list")
-            want.forEach { v -> DishRow(v) { nav.navigate(Routes.dish(v.dish.id)) } }
-        }
-        if (healthy.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("Healthy picks", Modifier.weight(1f))
-                TextButton(onClick = { nav.navigate(Routes.search(healthy = true)) }) { Text("See all", color = Dc.Wine) }
+            Column {
+                Text(
+                    meal.greeting + if (name.isNotBlank()) ", $name" else "",
+                    style = MaterialTheme.typography.bodyLarge, color = Dc.Muted,
+                )
+                Text("What's for ${meal.label.lowercase()}?", style = MaterialTheme.typography.displaySmall)
             }
-            healthy.forEach { v -> DishRow(v) { nav.navigate(Routes.dish(v.dish.id)) } }
-            Note("Tagged healthy by the people who added them.")
+            Segmented(Categories.Meal.entries, meal, { it.label }, { vm.meal.value = it }, Modifier.fillMaxWidth())
+            SearchPill("Search a dish, a craving or a place", onClick = {
+                nav.navigate(Routes.search()) { launchSingleTop = true }
+            })
         }
-        if (top.isEmpty() && want.isEmpty()) {
-            if (dishes.isEmpty() && loadingNearby) {
-                Finding("Finding dishes near you…")
-            } else if (dishes.isEmpty()) {
+
+        // What's new at the big chains comes first, and stays current on its own.
+        val drops by vm.drops.collectAsState()
+        ChainDropsSection(vm, nav, drops)
+
+        // Cravings: one tap goes straight to places for it.
+        val likes = profile?.likes.orEmpty().filter { it in Categories.ALL && it != "other" && (meal == Categories.Meal.Breakfast || it !in Categories.SWEETS_DRINKS) }
+        val moods = (likes.take(3) + Categories.moodsFor(meal).filter { it.isNotEmpty() }).distinct()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader("Craving something?", "Tap one for the best places open now", "All foods") { allFoods = true }
+            CardRow {
+                item(key = "surprise") {
+                    MoodTile("Surprise me", null, "✦", onClick = { nav.navigate(Routes.suggest(null)) }, accent = true)
+                }
+                items(moods, key = { it }) { m ->
+                    MoodTile(catLabel(m), app.godishcover.data.FoodPhotos.forCategory(m), app.godishcover.data.FoodArt.forDish("", listOf(m)), onClick = { nav.navigate(Routes.suggest(m)) })
+                }
+            }
+        }
+
+        val l = lists
+        if (l == null || (dishes.isEmpty() && loadingNearby)) {
+            Finding("Finding dishes near you…")
+        } else if (dishes.isEmpty()) {
+            Box(Modifier.padding(horizontal = 20.dp)) {
                 EmptyState(
                     "No menus near you yet",
                     "Menus come from the people who use the app. Snap a menu at a place you love and it shows up here for everyone.",
                     "Add a menu",
                 ) { nav.navigate(Routes.add()) }
-            } else {
-                Note("Rate a few dishes and your favorites show up here.")
+            }
+        } else {
+            if (l.picks.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionHeader("Top picks for ${meal.label.lowercase()}", "Open now, ranked by your ratings and everyone else's")
+                    CardRow {
+                        itemsIndexed(l.picks, key = { _, p -> p.first.dish.id }) { i, (v, place) ->
+                            HeroDishCard(v, i + 1, place, onClick = { place?.let { nav.navigate(Routes.place(it.id)) } ?: go(v.dish.id) })
+                        }
+                    }
+                }
+            }
+            DishShelf("Your favorites nearby", "Dishes you gave 4 stars or more", l.top, go)
+            DishShelf("On your want-to-try list", null, l.want, go)
+            DishShelf("Trending near you", "Rated the most in the last two weeks", l.trending, go)
+            DishShelf("Light and healthy", "Tagged healthy by the people who added them", l.healthy, go, action = "See all") {
+                nav.navigate(Routes.search(healthy = true))
+            }
+            if (l.top.isEmpty()) {
+                Text(
+                    "Rate a few dishes and your favorites show up here.",
+                    style = MaterialTheme.typography.bodyMedium, color = Dc.Muted,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
             }
         }
-        Spacer(Modifier.height(8.dp))
+
+        // Share a bite
+        Row(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Dc.WineTint)
+                .pressable(onClick = { nav.navigate(Routes.post()) }).padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Ate something good?", style = MaterialTheme.typography.titleMedium, color = Dc.WineDark)
+                Text("Share a bite with a photo and help people nearby decide.", style = MaterialTheme.typography.bodySmall, color = Dc.Muted)
+            }
+            Text("→", style = MaterialTheme.typography.headlineSmall, color = Dc.WineDark)
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+
+    if (allFoods) {
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { allFoods = false },
+            containerColor = Dc.Paper,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text("Every kind of food", style = MaterialTheme.typography.headlineSmall)
+                Categories.GROUPS.forEach { (title, cats) ->
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = Dc.Muted)
+                    ChipFlow {
+                        cats.forEach { m ->
+                            Chip(catLabel(m), on = false, onClick = { allFoods = false; nav.navigate(Routes.suggest(m)) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DishShelf(
+    title: String, subtitle: String?, list: List<app.godishcover.data.DishView>, go: (String) -> Unit,
+    action: String? = null, onAction: () -> Unit = {},
+) {
+    if (list.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader(title, subtitle, action, onAction)
+        CardRow {
+            items(list, key = { it.dish.id }) { v -> DishCard(v, onClick = { go(v.dish.id) }) }
+        }
     }
 }
 
@@ -200,12 +249,14 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
     val profile by vm.profile.collectAsState()
     val placesNow by vm.places.collectAsState()
     val settings by vm.settings.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val deps = listOf(dishes, ratings, loc, profile, placesNow, settings)
     val meal by vm.meal.collectAsState()
     val loadingNearby by vm.loadingNearby.collectAsState()
     val loadingCat by vm.loadingCategory.collectAsState()
     LaunchedEffect(category) { vm.loadCategory(category) }
-    val list = vm.suggestions(category)
+    val ranked by androidx.compose.runtime.produceState<List<app.godishcover.data.PlaceSuggestion>?>(null, dishes, ratings, loc, profile, placesNow, settings, meal, category) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vm.suggestions(category) }
+    }
+    val list = ranked.orEmpty()
     Column(Modifier.fillMaxSize()) {
         TopBar("Suggestions", onBack = { nav.popBackStack() })
         Column(
@@ -214,7 +265,7 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
         ) {
             val what = if (category == null) "Something good" else catLabel(category)
             Text("$what for ${meal.label.lowercase()}", style = MaterialTheme.typography.headlineMedium)
-            if (list.isEmpty() && (loadingNearby || loadingCat != null)) {
+            if (ranked == null || (list.isEmpty() && (loadingNearby || loadingCat != null))) {
                 Finding("Finding ${if (category == null) "dishes" else catLabel(category).lowercase()} near you…")
             } else if (list.isEmpty() && vm.lastAllClosed) {
                 EmptyState(
@@ -264,3 +315,11 @@ fun SuggestionsScreen(vm: AppViewModel, nav: NavHostController, category: String
         }
     }
 }
+
+private class HomeLists(
+    val picks: List<Pair<app.godishcover.data.DishView, app.godishcover.data.Place?>>,
+    val trending: List<app.godishcover.data.DishView>,
+    val top: List<app.godishcover.data.DishView>,
+    val want: List<app.godishcover.data.DishView>,
+    val healthy: List<app.godishcover.data.DishView>,
+)

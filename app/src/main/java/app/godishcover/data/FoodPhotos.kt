@@ -146,4 +146,22 @@ object FoodPhotos {
         }
         return hit.takeIf { it.isNotEmpty() }?.let { "$BASE$it.jpg" }
     }
+
+    /** A photo that stands for a whole kind of food (mood tiles, and dishes with no photo of their own). */
+    private val BY_CATEGORY = mapOf(
+        "burger" to "cheeseburger", "pizza" to "pepperoni-pizza", "tacos" to "soft-taco", "burrito" to "burrito",
+        "sandwich" to "italian-sub", "wings" to "wings", "chicken" to "fried-chicken", "bbq" to "ribs", "steak" to "steak",
+        "seafood" to "shrimp-scampi", "sushi" to "sushi-roll", "ramen" to "ramen", "noodles" to "lo-mein", "pho" to "pho",
+        "dumplings" to "dumplings", "rice bowl" to "burrito-bowl", "salad" to "caesar-salad", "soup" to "chicken-noodle-soup",
+        "pasta" to "spaghetti-meatballs", "hot dogs" to "hot-dog", "breakfast" to "pancakes", "bagels" to "bagel",
+        "fries and sides" to "french-fries", "american" to "bacon-cheeseburger", "italian" to "chicken-parm",
+        "mexican" to "enchiladas", "chinese" to "general-tso", "japanese" to "sushi-roll", "thai" to "pad-thai",
+        "vietnamese" to "pho", "indian" to "tikka-masala", "mediterranean" to "gyro", "middle eastern" to "gyro",
+        "greek" to "greek-salad", "caribbean" to "jerk-chicken", "jamaican" to "jerk-chicken", "puerto rican" to "rice-and-beans",
+        "latin" to "rice-and-beans", "soul food" to "fried-chicken", "halal" to "gyro", "dessert" to "chocolate-cake",
+        "bakery" to "croissant", "donuts" to "frosted-donut", "ice cream" to "sundae", "coffee" to "latte",
+        "smoothies and juice" to "smoothie", "vegan" to "garden-salad",
+    )
+
+    fun forCategory(cat: String): String? = BY_CATEGORY[cat]?.let { "$BASE$it.jpg" }
 }

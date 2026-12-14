@@ -28,8 +28,12 @@ interface Repo {
 
     suspend fun saveProfile(profile: Profile)
 
-    /** Loads places and dishes within [radiusKm] of [center]. */
-    suspend fun loadNearby(center: LatLng, radiusKm: Double)
+    /**
+     * Loads places and dishes within [radiusKm] of [center]. What the phone already has shows at
+     * once; the server is asked again only when that is a few hours old, or when [force] is set
+     * (pull to refresh).
+     */
+    suspend fun loadNearby(center: LatLng, radiusKm: Double, force: Boolean = false)
     /** Loads dishes of one [category] within reach, for suggestions beyond the nearest menus. */
     suspend fun loadCategory(category: String, center: LatLng, radiusKm: Double) {}
     /** Asks the server to look up menus around here, once per area (about 5 km square). */
@@ -64,6 +68,9 @@ interface Repo {
 
     /** Sends a menu photo (JPEG) or a link to the menu reader and returns draft dishes. */
     suspend fun readMenu(imageJpeg: ByteArray?, url: String?): List<DraftDish>
+
+    /** New and limited-time items at the big chains, newest and biggest first. */
+    suspend fun chainDrops(): List<ChainDrop> = emptyList()
 
     /** The newest published build, or null when unknown. */
     suspend fun latestRelease(): Release?

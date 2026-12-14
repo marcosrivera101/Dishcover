@@ -72,6 +72,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         Feel.haptics = settings.value.haptics
     }
 
+    private var started = false
+
+    /** First load after the app opens. Later calls do nothing; pull to refresh reloads. */
+    fun start() {
+        if (started) return
+        started = true
+        loadDrops()
+        refreshLocation()
+    }
+
     fun setSettings(change: (Settings) -> Settings) {
         val before = settings.value
         prefs.update(change)
@@ -80,7 +90,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         Suggest.MAX_KM = now.radiusKm
         if (before.radiusMi != now.radiusMi) refreshLocation()
         if (before.alertsNewMenus != now.alertsNewMenus || before.alertsNewPlaces != now.alertsNewPlaces ||
-            before.alertsSaved != now.alertsSaved
+            before.alertsSaved != now.alertsSaved || before.alertsChains != now.alertsChains
         ) syncAlerts()
     }
 
@@ -111,6 +121,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var placeMapCache: Map<String, Place> = emptyMap()
 
     /** Built once per places list: ranking calls this for every dish, so it must be cheap. */
+    @Synchronized
     fun placeMap(): Map<String, Place> {
         val list = places.value
         if (placeMapFor !== list) {
@@ -127,7 +138,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     @SuppressLint("MissingPermission")
-    fun refreshLocation() = viewModelScope.launch {
+    fun refreshLocation(force: Boolean = false) = viewModelScope.launch {
+        started = true
         var here: LatLng? = null
         if (hasLocationPermission()) {
             here = runCatching {
@@ -141,13 +153,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         usingRealLocation.value = here != null
         val center = here ?: HARTFORD
         location.value = center
-        runCatching { repo.loadNearby(center, settings.value.radiusKm) }
+        // The feed loads alongside places instead of after them.
+        loadFeed(more = false)
+        runCatching { repo.loadNearby(center, settings.value.radiusKm, force) }
             .onFailure { message.value = "Couldn't load places: ${it.message}" }
         loadingNearby.value = false
-        if (here != null) runCatching { repo.requestAreaMenus(here) }
-        loadFeed(more = false)
-        syncAlerts()
         refreshing.value = false
+        if (here != null) runCatching { repo.requestAreaMenus(here) }
+        syncAlerts()
     }
 
     /** Fetches more dishes of [category] when the nearest menus don't have enough of it. */
@@ -160,7 +173,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pullRefresh() {
         refreshing.value = true
-        refreshLocation()
+        refreshLocation(force = true)
+        loadDrops()
         loadNews(force = true)
     }
 
@@ -171,6 +185,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .onSuccess { feedHasMore.value = it }
             .onFailure { message.value = "Couldn't load the feed: ${it.message}" }
         feedLoading.value = false
+    }
+
+    /** New and limited-time items at the big chains, for the top of Today. */
+    val drops = MutableStateFlow<List<app.godishcover.data.ChainDrop>>(emptyList())
+
+    fun loadDrops() = viewModelScope.launch {
+        val list = runCatching { repo.chainDrops() }.getOrNull() ?: return@launch
+        // At most two per chain, so one chain's busy news week doesn't fill the row.
+        val perChain = HashMap<String, Int>()
+        drops.value = list.filter { d ->
+            val n = (perChain[d.chain] ?: 0) + 1
+            perChain[d.chain] = n
+            n <= 2
+        }.take(12)
     }
 
     fun loadNews(force: Boolean = false) = viewModelScope.launch {
@@ -454,6 +482,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (out.size() <= 1_000_000 || q <= 40) return out.toByteArray()
             q -= 15
         }
+    }
+
+    // Last in the class, so every property above is set up first.
+    init {
+        // Start loading while the splash plays, so Today is filled in when it opens.
+        if (user.value != null && hasLocationPermission()) start()
     }
 
     companion object {

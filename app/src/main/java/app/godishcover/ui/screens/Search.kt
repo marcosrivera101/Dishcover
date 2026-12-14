@@ -57,7 +57,6 @@ fun SearchScreen(vm: AppViewModel, nav: NavHostController, initialCat: String, i
     val ratings by vm.myRatings.collectAsState()
     val loc by vm.location.collectAsState()
     val google by vm.googleResults.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val deps = listOf(ratings)
     var query by rememberSaveable { mutableStateOf("") }
     var cat by rememberSaveable { mutableStateOf(initialCat) }
     var nearOnly by rememberSaveable { mutableStateOf(true) }
@@ -65,25 +64,41 @@ fun SearchScreen(vm: AppViewModel, nav: NavHostController, initialCat: String, i
     var healthy by rememberSaveable { mutableStateOf(initialHealthy) }
     var tag by rememberSaveable { mutableStateOf("") }
     val settings by vm.settings.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val deps2 = settings
 
     LaunchedEffect(tab, loc) { if (tab == "places") vm.searchGoogle(query) }
 
     val q = query.trim().lowercase()
-    val dishResults = dishes.asSequence()
-        .filter { cat.isEmpty() || cat in it.categories }
-        .filter { !healthy || Suggest.isHealthy(it) }
-        .filter { tag.isEmpty() || tag in it.tags }
-        .filter { q.isEmpty() || it.name.lowercase().contains(q) || it.placeName.lowercase().contains(q) }
-        .map { vm.view(it) }
-        .filter { !nearOnly || it.distanceKm == null || it.distanceKm <= Suggest.MAX_KM }
-        .sortedWith(Suggest.order)
-        .toList()
-    val counts = dishes.groupingBy { it.placeId }.eachCount()
-    val savedPlaces = places
-        .filter { q.isEmpty() || it.name.lowercase().contains(q) }
-        .filter { cat.isEmpty() || dishes.any { d -> d.placeId == it.id && cat in d.categories } }
-        .sortedBy { p -> loc?.let { Geo.distanceKm(it, LatLng(p.lat, p.lng)) } ?: 0.0 }
+    // Filtering and ranking run off the main thread, so typing stays smooth with thousands of dishes.
+    val results by androidx.compose.runtime.produceState<SearchResults?>(null, dishes, places, ratings, loc, settings, q, cat, healthy, tag, nearOnly) {
+        // A short pause while typing, so each letter doesn't start a new search.
+        if (q.isNotEmpty()) kotlinx.coroutines.delay(120)
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            // "burger" also finds dishes filed under Burgers whose names don't say burger.
+            val qCats = if (q.length < 3) emptySet() else Categories.ALL.filter { c ->
+                c.contains(q) || catLabel(c).lowercase().contains(q) || q.contains(c.removeSuffix("s"))
+            }.toSet()
+            val dishResults = dishes.asSequence()
+                .filter { cat.isEmpty() || cat in it.categories }
+                .filter { !healthy || Suggest.isHealthy(it) }
+                .filter { tag.isEmpty() || tag in it.tags }
+                .filter { q.isEmpty() || it.name.lowercase().contains(q) || it.placeName.lowercase().contains(q) || it.categories.any { c -> c in qCats } }
+                .map { vm.view(it) }
+                .filter { !nearOnly || it.distanceKm == null || it.distanceKm <= Suggest.MAX_KM }
+                .sortedWith(Suggest.order)
+                .take(400)
+                .toList()
+            val counts = dishes.groupingBy { it.placeId }.eachCount()
+            val withCat = if (cat.isEmpty()) null else dishes.filter { cat in it.categories }.map { it.placeId }.toSet()
+            val savedPlaces = places
+                .filter { q.isEmpty() || it.name.lowercase().contains(q) || it.cuisine.lowercase().contains(q) }
+                .filter { withCat == null || it.id in withCat }
+                .sortedBy { p -> loc?.let { Geo.distanceKm(it, LatLng(p.lat, p.lng)) } ?: 0.0 }
+            SearchResults(dishResults, savedPlaces, counts)
+        }
+    }
+    val dishResults = results?.dishes.orEmpty()
+    val savedPlaces = results?.places.orEmpty()
+    val counts = results?.counts.orEmpty()
     val googleOnly = google.filter { g -> vm.savedFor(g) == null }
 
     Column(Modifier.fillMaxSize()) {
@@ -116,7 +131,17 @@ fun SearchScreen(vm: AppViewModel, nav: NavHostController, initialCat: String, i
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (tab == "dishes") {
-                if (dishResults.isEmpty()) {
+                if (results == null || (dishResults.isEmpty() && dishes.isEmpty() && vm.loadingNearby.value)) {
+                    item { Finding("Searching…") }
+                } else if (dishResults.isEmpty() && q.isNotEmpty()) {
+                    item {
+                        EmptyState(
+                            "Nothing called \"${query.trim()}\" near you",
+                            "Try a shorter word, turn off Near me, or add the menu of a place that has it.",
+                            "Add a menu",
+                        ) { nav.navigate(Routes.add()) }
+                    }
+                } else if (dishResults.isEmpty()) {
                     item {
                         EmptyState(
                             "No ${if (cat.isEmpty()) "" else catLabel(cat).lowercase() + " "}dishes near you yet",
@@ -141,7 +166,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavHostController, initialCat: String, i
                 } else if (!vm.placesSource.available) {
                     item { Note("Google place search turns on once the Maps key is added.") }
                 }
-                if (savedPlaces.isEmpty() && googleOnly.isEmpty()) {
+                if (results != null && savedPlaces.isEmpty() && googleOnly.isEmpty()) {
                     item {
                         EmptyState("No restaurants found", "Try another name, or add the place yourself.", "Add a menu") {
                             nav.navigate(Routes.add())
@@ -168,3 +193,5 @@ fun PlaceRow(p: Place, loc: LatLng?, sub: String, onClick: () -> Unit) {
         }
     }
 }
+
+private class SearchResults(val dishes: List<app.godishcover.data.DishView>, val places: List<Place>, val counts: Map<String, Int>)

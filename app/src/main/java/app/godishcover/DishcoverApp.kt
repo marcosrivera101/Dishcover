@@ -8,7 +8,13 @@ import app.godishcover.data.FirebaseRepo
 import app.godishcover.data.PlacesSource
 import app.godishcover.data.Repo
 
-class DishcoverApp : Application() {
+class DishcoverApp : Application(), coil.ImageLoaderFactory {
+    /** Pictures fade in, and stay on the phone even when a server says not to cache them. */
+    override fun newImageLoader(): coil.ImageLoader = coil.ImageLoader.Builder(this)
+        .crossfade(220)
+        .respectCacheHeaders(false)
+        .build()
+
     lateinit var repo: Repo
         private set
     lateinit var places: PlacesSource

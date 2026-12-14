@@ -25,6 +25,8 @@ data class Settings(
     val alertsNewPlaces: Boolean = true,
     val alertsNewMenus: Boolean = true,
     val alertsSaved: Boolean = true,
+    /** Big new and limited-time items at the major chains. */
+    val alertsChains: Boolean = true,
     val autoCheckUpdates: Boolean = true,
     val introSeen: Boolean = false,
     /** Version whose "what's new" sheet was last shown. */
@@ -72,6 +74,7 @@ class Prefs(context: Context) {
             alertsNewPlaces = sp.getBoolean("alertsNewPlaces", d.alertsNewPlaces),
             alertsNewMenus = sp.getBoolean("alertsNewMenus", d.alertsNewMenus),
             alertsSaved = sp.getBoolean("alertsSaved", d.alertsSaved),
+            alertsChains = sp.getBoolean("alertsChains", d.alertsChains),
             autoCheckUpdates = sp.getBoolean("autoCheckUpdates", d.autoCheckUpdates),
             introSeen = sp.getBoolean("introSeen", d.introSeen),
             seenChangelogVersion = sp.getInt("seenChangelogVersion", d.seenChangelogVersion),
@@ -99,6 +102,7 @@ class Prefs(context: Context) {
             .putBoolean("alertsNewPlaces", s.alertsNewPlaces)
             .putBoolean("alertsNewMenus", s.alertsNewMenus)
             .putBoolean("alertsSaved", s.alertsSaved)
+            .putBoolean("alertsChains", s.alertsChains)
             .putBoolean("autoCheckUpdates", s.autoCheckUpdates)
             .putBoolean("introSeen", s.introSeen)
             .putInt("seenChangelogVersion", s.seenChangelogVersion)

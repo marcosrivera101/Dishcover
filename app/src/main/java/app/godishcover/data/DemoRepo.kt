@@ -65,7 +65,7 @@ class DemoRepo(private val context: Context? = null) : Repo {
 
     override suspend fun saveProfile(profile: Profile) { this.profile.value = profile }
 
-    override suspend fun loadNearby(center: LatLng, radiusKm: Double) {
+    override suspend fun loadNearby(center: LatLng, radiusKm: Double, force: Boolean) {
         if (seeded) return
         seeded = true
         val real = try {

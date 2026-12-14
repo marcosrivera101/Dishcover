@@ -172,3 +172,26 @@ data class Release(
     var apkUrl: String = "",
     var notes: String = "",
 )
+
+/**
+ * A new or limited-time item at a big chain, from food news ("New at the chains" on Today).
+ * kind: "new", "limited", "returning" or "deal". rank: 0 is the biggest chain.
+ */
+data class ChainDrop(
+    var id: String = "",
+    var chain: String = "",
+    var title: String = "",
+    var summary: String = "",
+    var kind: String = "new",
+    var category: String = "",
+    var startsAt: Long = 0,
+    var endsAt: Long = 0,
+    var publishedAt: Long = 0,
+    var firstSeen: Long = 0,
+    var url: String = "",
+    var source: String = "",
+    var sources: Long = 1,
+    var rank: Long = 99,
+    var hidden: Boolean = false,
+    var quality: String = "",
+)

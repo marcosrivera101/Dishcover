@@ -10,6 +10,7 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import com.google.firebase.functions.functions
 import com.google.firebase.storage.storage
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 /**
  * Firestore layout:
@@ -31,7 +33,7 @@ import kotlinx.coroutines.tasks.await
  *   flags, reports            create-only moderation queues
  */
 class FirebaseRepo : Repo {
-    private companion object { const val PAGE = 25; const val DISH_BUDGET = 2500L }
+    private companion object { const val PAGE = 25; const val DISH_BUDGET = 2500L; const val FRESH_MS = 6L * 60 * 60 * 1000 }
     override val isDemo = false
     private val auth = Firebase.auth
     private val db = Firebase.firestore
@@ -49,7 +51,14 @@ class FirebaseRepo : Repo {
     private var feedCursor: DocumentSnapshot? = null
     private var feedCells: List<String> = emptyList()
 
+    /** When each area was last fetched from the server, so reopening the app reads the phone's copy. */
+    private val syncPrefs by lazy {
+        com.google.firebase.Firebase.app.applicationContext.getSharedPreferences("dishcover-sync", android.content.Context.MODE_PRIVATE)
+    }
+
     init {
+        // Known right away from the phone, so screens don't wait on the first auth callback.
+        auth.currentUser?.let { fu -> user.value = User(fu.uid, fu.email ?: "", fu.displayName ?: "") }
         auth.addAuthStateListener { a: FirebaseAuth ->
             val fu = a.currentUser
             user.value = fu?.let { User(it.uid, it.email ?: "", it.displayName ?: "") }
@@ -71,6 +80,15 @@ class FirebaseRepo : Repo {
     }
 
     private suspend fun loadMine(uid: String) {
+        // The phone's saved copy first, so the app opens without waiting on the network.
+        runCatching {
+            val cached = db.collection("users").document(uid).get(Source.CACHE).await()
+            if (cached.exists() && profile.value == null) profile.value = cached.toObject(Profile::class.java)
+            val rs = db.collection("ratings").whereEqualTo("userId", uid).get(Source.CACHE).await()
+            if (myRatings.value.isEmpty()) myRatings.value = rs.documents.mapNotNull { it.toObject(Rating::class.java) }.associateBy { it.dishId }
+            val prs = db.collection("placeRatings").whereEqualTo("userId", uid).get(Source.CACHE).await()
+            if (myPlaceRatings.value.isEmpty()) myPlaceRatings.value = prs.documents.mapNotNull { it.toObject(Rating::class.java) }.associateBy { it.dishId }
+        }
         val snap = db.collection("users").document(uid).get().await()
         profile.value = snap.toObject(Profile::class.java) ?: Profile()
         val rs = db.collection("ratings").whereEqualTo("userId", uid).get().await()
@@ -150,19 +168,46 @@ class FirebaseRepo : Repo {
     private val askedAreas = mutableSetOf<String>()
     private var closedIds: Set<String> = emptySet()
 
-    override suspend fun loadNearby(center: LatLng, radiusKm: Double) {
+    override suspend fun loadNearby(center: LatLng, radiusKm: Double, force: Boolean) {
+        // Same area and radius fetched from the server in the last few hours: the phone's copy is
+        // current enough and opens instantly. Otherwise show the phone's copy now and refresh.
+        val key = "${Geo.geohash(center.lat, center.lng, 4)}-${radiusKm.toInt()}"
+        val last = syncPrefs.getLong(key, 0L)
+        val fresh = !force && System.currentTimeMillis() - last < FRESH_MS
+        val fromCache = runCatching { loadNearbyFrom(center, radiusKm, Source.CACHE) }.getOrDefault(false)
+        if (fresh && fromCache) return
+        if (loadNearbyFrom(center, radiusKm, Source.DEFAULT)) syncPrefs.edit().putLong(key, System.currentTimeMillis()).apply()
+    }
+
+    /** Returns whether any places were found. */
+    private suspend fun loadNearbyFrom(center: LatLng, radiusKm: Double, source: Source): Boolean = withContext(Dispatchers.Default) {
+        // Turning thousands of documents into dishes is real work: keep it off the main thread.
+        val showAsItArrives = dishes.value.isEmpty()
         // Firestore allows 30 values per "in" query, so wide radiuses run a few queries.
         val cells = Geo.cellsFor(center, radiusKm)
         val ps = mutableListOf<Place>()
-        for (chunk in cells.chunked(30)) runCatching {
-            ps += db.collection("places").whereIn("gh4", chunk).get().await()
-                .documents.mapNotNull { d -> d.toObject(Place::class.java)?.also { it.id = d.id } }
+        coroutineScope {
+            cells.chunked(30).map { chunk ->
+                async {
+                    runCatching {
+                        db.collection("places").whereIn("gh4", chunk).get(source).await()
+                            .documents.mapNotNull { d -> d.toObject(Place::class.java)?.also { it.id = d.id } }
+                    }.getOrDefault(emptyList())
+                }
+            }.awaitAll().forEach { ps += it }
         }
+        if (ps.isEmpty() && source == Source.CACHE) return@withContext false
         // Keep saved places that are outside the radius.
         val saved = profile.value?.savedPlaces.orEmpty().filter { id -> ps.none { it.id == id } }.take(20)
-        for (id in saved) runCatching {
-            val d = db.collection("places").document(id).get().await()
-            d.toObject(Place::class.java)?.also { it.id = d.id }?.let { ps += it }
+        coroutineScope {
+            saved.map { id ->
+                async {
+                    runCatching {
+                        val d = db.collection("places").document(id).get(source).await()
+                        d.toObject(Place::class.java)?.also { it.id = d.id }
+                    }.getOrNull()
+                }
+            }.awaitAll().filterNotNull().forEach { ps += it }
         }
         // Places Google lists as permanently closed stay in the database only for their reviews.
         closedIds = ps.filter { it.closed }.map { it.id }.toSet()
@@ -190,17 +235,29 @@ class FirebaseRepo : Repo {
         if (cur.isNotEmpty()) batches += cur
         coroutineScope {
             val rated = cells.chunked(30).map { chunk ->
-                async { runCatching { db.collection("dishes").whereIn("gh4", chunk).whereGreaterThan("ratingCount", 0).limit(500).get().await().documents }.getOrDefault(emptyList()) }
+                async { runCatching { db.collection("dishes").whereIn("gh4", chunk).whereGreaterThan("ratingCount", 0).limit(500).get(source).await().documents }.getOrDefault(emptyList()) }
             }
             for (group in batches.chunked(3)) {
-                group.map { ids -> async { runCatching { db.collection("dishes").whereIn("placeId", ids).get().await().documents }.getOrDefault(emptyList()) } }
+                group.map { ids -> async { runCatching { db.collection("dishes").whereIn("placeId", ids).get(source).await().documents }.getOrDefault(emptyList()) } }
                     .awaitAll().flatten()
                     .forEach { d -> d.toObject(Dish::class.java)?.also { it.id = d.id }?.let { ds[it.id] = it } }
-                dishes.value = ds.values.toList()
+                // A first load shows each batch as it lands; a refresh swaps the list once at the end.
+                if (showAsItArrives) dishes.value = ds.values.toList()
             }
             rated.awaitAll().flatten().forEach { d -> d.toObject(Dish::class.java)?.also { it.id = d.id }?.let { ds[it.id] = it } }
         }
         dishes.value = ds.values.filter { it.placeId !in closedIds }
+        true
+    }
+
+    override suspend fun chainDrops(): List<ChainDrop> = withContext(Dispatchers.Default) {
+        val now = System.currentTimeMillis()
+        val snap = runCatching {
+            db.collection("drops").orderBy("publishedAt", Query.Direction.DESCENDING).limit(60).get().await()
+        }.getOrElse { db.collection("drops").orderBy("publishedAt", Query.Direction.DESCENDING).limit(60).get(Source.CACHE).await() }
+        snap.documents.mapNotNull { d -> d.toObject(ChainDrop::class.java)?.also { it.id = d.id } }
+            .filter { !it.hidden && (it.endsAt == 0L || it.endsAt > now - 86_400_000L) && now - it.publishedAt < 30L * 86_400_000L }
+            .sortedWith(compareByDescending<ChainDrop> { (now - it.publishedAt) < 3L * 86_400_000L }.thenBy { it.rank }.thenByDescending { it.publishedAt })
     }
 
     override suspend fun loadCategory(category: String, center: LatLng, radiusKm: Double) {
