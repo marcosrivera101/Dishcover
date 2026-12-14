@@ -106,11 +106,13 @@ class WalkthroughTest {
         shot("whats-new-sheet")
         tap("Nice", scroll = true)
 
-        waitFor("What are you in the mood for?")
+        waitFor("What's for")
+        Thread.sleep(2500) // photos
         shot("today")
-        tapExact("More…")
+        tapExact("All foods")
+        Thread.sleep(800)
+        shot("all-foods-sheet")
         tapExact("Burger")
-        tap("Show me places for", scroll = true)
         waitFor("best first")
         shot("suggestions")
         rule.onAllNodesWithTag("suggestion").onFirst().performClick()
