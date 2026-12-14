@@ -256,7 +256,10 @@ class FirebaseRepo : Repo {
         val snap = runCatching {
             db.collection("drops").orderBy("publishedAt", Query.Direction.DESCENDING).limit(60).get().await()
         }.getOrElse { db.collection("drops").orderBy("publishedAt", Query.Direction.DESCENDING).limit(60).get(Source.CACHE).await() }
-        snap.documents.mapNotNull { d -> d.toObject(ChainDrop::class.java)?.also { it.id = d.id } }
+        val all = snap.documents.mapNotNull { d -> d.toObject(ChainDrop::class.java)?.also { it.id = d.id } }
+        // Clean entries win; raw headlines only show when there is nothing better.
+        val clean = all.any { it.quality == "ai" && !it.hidden }
+        all.filter { !clean || it.quality == "ai" }
             .filter { !it.hidden && (it.endsAt == 0L || it.endsAt > now - 86_400_000L) && now - it.publishedAt < 30L * 86_400_000L }
             .sortedWith(compareByDescending<ChainDrop> { (now - it.publishedAt) < 3L * 86_400_000L }.thenBy { it.rank }.thenByDescending { it.publishedAt })
     }

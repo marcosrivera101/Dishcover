@@ -14,6 +14,7 @@ import crypto from "node:crypto";
 const DRY = !!process.env.DRY;
 const KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const FALLBACK = process.env.GEMINI_FALLBACK || "gemini-3.5-flash";
 const DAYS = Number(process.env.DAYS || 14);
 const MAX_ALERTS = Number(process.env.MAX_ALERTS || 2);
 
@@ -151,18 +152,25 @@ ${lines}`;
       },
     },
   };
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-      });
-      const j = await r.json();
-      if (r.status === 429) { await sleep(20000 * (attempt + 1)); continue; }
-      if (j.error || !j.candidates?.[0]?.content) { log(`gemini: ${j.error?.message ?? j.candidates?.[0]?.finishReason ?? "no answer"}`); return null; }
-      return JSON.parse(j.candidates[0].content.parts[0].text);
-    } catch (e) {
-      log(`gemini failed: ${e.message}`);
-      return null;
+  // Busy or rate-limited answers are retried with a pause, then once more on a second model.
+  for (const model of [MODEL, FALLBACK]) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        });
+        const j = await r.json();
+        if (r.status === 429 || r.status >= 500) {
+          log(`gemini ${model}: ${r.status} ${j.error?.message ?? ""}`.trim());
+          await sleep(15000 * (attempt + 1));
+          continue;
+        }
+        if (j.error || !j.candidates?.[0]?.content) { log(`gemini ${model}: ${j.error?.message ?? j.candidates?.[0]?.finishReason ?? "no answer"}`); break; }
+        return JSON.parse(j.candidates[0].content.parts[0].text);
+      } catch (e) {
+        log(`gemini ${model} failed: ${e.message}`);
+        await sleep(5000);
+      }
     }
   }
   return null;
@@ -225,6 +233,12 @@ async function main() {
   admin.initializeApp();
   const db = admin.firestore();
   const now = Date.now();
+  // Raw headlines are only a stand-in for a first run. Once clean entries exist, a run where
+  // Gemini didn't answer changes nothing and the next run tries again.
+  if (!viaGemini) {
+    const clean = await db.collection("drops").where("quality", "==", "ai").limit(1).get();
+    if (!clean.empty) { log("Keeping the current entries until Gemini answers."); return; }
+  }
   const fresh = [];
   for (const d of items) {
     const id = slug(`${d.chain}-${d.title}`).slice(0, 120) || crypto.randomUUID();
