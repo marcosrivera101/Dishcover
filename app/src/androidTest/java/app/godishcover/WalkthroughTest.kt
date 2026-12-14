@@ -174,7 +174,7 @@ class WalkthroughTest {
         shot("about-dark")
         back()
         tapExact("Today")
-        waitFor("What are you in the mood for?")
+        waitFor("What's for")
         shot("today-dark")
         tapExact("Feed")
         waitFor("What's new")
