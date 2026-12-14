@@ -43,6 +43,7 @@ import app.godishcover.ui.Chip
 import app.godishcover.ui.Dc
 import app.godishcover.ui.DishRow
 import app.godishcover.ui.EmptyState
+import app.godishcover.ui.Finding
 import app.godishcover.ui.GoogleAttribution
 import app.godishcover.ui.Note
 import app.godishcover.ui.Routes

@@ -52,8 +52,9 @@ class FirebaseRepo : Repo {
     private var feedCells: List<String> = emptyList()
 
     /** When each area was last fetched from the server, so reopening the app reads the phone's copy. */
-    private val syncPrefs by lazy {
-        com.google.firebase.Firebase.app.applicationContext.getSharedPreferences("dishcover-sync", android.content.Context.MODE_PRIVATE)
+    private val syncPrefs: android.content.SharedPreferences by lazy {
+        com.google.firebase.FirebaseApp.getInstance().applicationContext
+            .getSharedPreferences("dishcover-sync", android.content.Context.MODE_PRIVATE)
     }
 
     init {

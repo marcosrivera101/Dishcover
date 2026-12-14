@@ -233,7 +233,7 @@ fun DishCard(v: DishView, onClick: () -> Unit, width: Dp = 168.dp) {
 
 fun ratingLine(v: DishView): String = when {
     v.myStars != null -> "You ★ ${v.myStars}" + if (v.dish.ratingCount > 1) " · Everyone " + String.format("%.1f", v.dish.average) else ""
-    v.dish.ratingCount > 0 -> "★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount} " + if (v.dish.ratingCount == 1) "rating" else "ratings"
+    v.dish.ratingCount > 0 -> "★ " + String.format("%.1f", v.dish.average) + " · ${v.dish.ratingCount} " + if (v.dish.ratingCount == 1L) "rating" else "ratings"
     v.wanted -> "On your want-to-try list"
     else -> "New · be the first to rate"
 }
