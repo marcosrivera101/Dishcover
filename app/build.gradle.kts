@@ -53,8 +53,13 @@ android {
     }
 
     buildTypes {
+        // The build people install. Optimized and not debuggable, so screens scroll and open much
+        // faster than the debug build. Signed with the same shared key as debug builds, so it
+        // installs over them and Google sign-in keeps working.
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -87,6 +92,8 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
     implementation("androidx.core:core-ktx:1.15.0")
+    // Applies the libraries' startup profiles at install, so the first launches are fast too.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Background update checks
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.activity:activity-compose:1.9.3")

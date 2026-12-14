@@ -35,13 +35,14 @@ jobs:
         if: env.GOOGLE_SERVICES_JSON != ''
         run: printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
-      - name: Build debug APK
+      # The optimized release build (signed with the shared test key) is what phones get.
+      - name: Build APK
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleRelease
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk "dishcover-${{ steps.version.outputs.name }}.apk"
+        run: cp app/build/outputs/apk/release/app-release.apk "dishcover-${{ steps.version.outputs.name }}.apk"
 
       # A "Test build" release with the APK attached, so it can be downloaded straight to a phone.
       - name: Publish test build
@@ -53,6 +54,34 @@ jobs:
           cp dishcover-*.apk dishcover.apk
           gh release upload test-builds dishcover.apk --clobber
           gh release edit test-builds --notes "$NOTES"
+
+      # Before phones are offered this build: install it on an emulator, open it, tap around at
+      # random for a while and fail if it crashes. A broken build never reaches the in-app updater.
+      - name: Enable KVM
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Crash check on an emulator
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: |
+            adb install -r dishcover.apk
+            adb shell settings put global hide_error_dialogs 1
+            adb logcat -c
+            adb shell monkey -p app.godishcover -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell monkey -p app.godishcover --pct-syskeys 0 --throttle 150 -s 7 600 || true
+            sleep 3
+            adb logcat -d > smoke-log.txt
+            if grep -A1 "FATAL EXCEPTION" smoke-log.txt | grep -q "Process: app.godishcover" || grep -q "ANR in app.godishcover" smoke-log.txt; then grep -A40 -E "FATAL EXCEPTION|ANR in" smoke-log.txt | head -120; echo "The build crashed."; exit 1; fi
+            echo "No crashes."
 
       # Goes live on main once the FIREBASE_SERVICE_ACCOUNT secret exists: publishes the database
       # and storage rules, then offers the new build to phones through the in-app update.
