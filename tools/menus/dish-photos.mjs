@@ -88,7 +88,7 @@ const cache = new Map(); // same source URL on many dishes (chains): download on
 async function shrink(src) {
   if (!cache.has(src)) {
     cache.set(src, (async () => {
-      const r = await fetch(src, { headers: { "User-Agent": UA, Accept: "image/avif,image/webp,image/*,*/*;q=0.8" }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(src, { headers: { "User-Agent": UA, Accept: "image/jpeg,image/png,image/webp;q=0.9,image/*;q=0.5" }, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length < 1500) throw new Error("too small");

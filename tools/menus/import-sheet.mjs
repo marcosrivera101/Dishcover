@@ -41,14 +41,16 @@ async function overpassTown() {
   const q = `[out:json][timeout:90];area["name"="${town}"]["boundary"="administrative"]["is_in:state_code"!="NH"]->.t;
 (nwr["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|pub|bar)$"]["name"](area.t);
  nwr["shop"~"^(bakery|deli|pastry|coffee)$"]["name"](area.t););out center tags;`;
-  for (const host of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
+  // Overpass is often busy for a few minutes at a time, so go round the mirrors twice.
+  const hosts = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  for (const host of [...hosts, ...hosts]) {
     try {
       const r = await fetch(host, { method: "POST", body: new URLSearchParams({ data: q }), headers: UA });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const els = (await r.json()).elements ?? [];
       if (els.length === 0) throw new Error("no places (Overpass timed out?)");
       return els;
-    } catch (e) { log(`overpass ${host}: ${e.message}`); await new Promise((r) => setTimeout(r, 20000)); }
+    } catch (e) { log(`overpass ${host}: ${e.message}`); await new Promise((r) => setTimeout(r, 30000)); }
   }
   // Without OpenStreetMap the places would get new ids and double up with the automatic job's.
   throw new Error("OpenStreetMap is unreachable; try again later");

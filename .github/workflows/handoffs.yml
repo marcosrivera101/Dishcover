@@ -8,6 +8,9 @@ on:
     paths: ["tools/menus/handoffs/**", "tools/menus/import-sheet.mjs", "tools/menus/stray-places.mjs", "tools/photos/chain-photos.tsv"]
   workflow_dispatch:
     inputs:
+      towns:
+        description: "Only these towns (file names without .jsonl, space-separated); blank = all"
+        default: ""
       seed:
         description: "Also write this seed file as a place's whole menu (e.g. fixes/first-and-last.json)"
         default: ""
@@ -44,6 +47,8 @@ jobs:
           npm install --no-audit --no-fund
           if [ "${{ github.event_name }}" = "push" ] && ! git diff --name-only HEAD~1 HEAD | grep -E '^tools/menus/[^/]+\.mjs$' -q; then
             files=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- handoffs | sed 's#tools/menus/##')
+          elif [ -n "${{ github.event.inputs.towns }}" ]; then
+            files=$(for t in ${{ github.event.inputs.towns }}; do echo "handoffs/$t.jsonl"; done)
           else
             files=$(ls handoffs/*.jsonl)
           fi
