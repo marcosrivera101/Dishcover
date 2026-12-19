@@ -33,7 +33,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -41,7 +43,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -166,7 +170,14 @@ fun FeedScreen(vm: AppViewModel, nav: NavHostController) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            TopBar("Feed")
+            TopBar("Feed") {
+                // Posting lives up here, like "Add menu" on Restaurants, so nothing floats over the feed.
+                TextButton(onClick = { nav.navigate(Routes.post()) }) {
+                    Icon(Icons.Filled.Add, contentDescription = null, tint = Dc.Wine)
+                    Spacer(Modifier.width(4.dp))
+                    Text("Share a bite", color = Dc.Wine)
+                }
+            }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -235,11 +246,30 @@ fun FeedScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
         }
-        ExtendedFloatingActionButton(
-            onClick = { nav.navigate(Routes.post()) },
-            containerColor = Dc.Wine, contentColor = Dc.OnAccent,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-        ) { Text("Share a bite", style = MaterialTheme.typography.titleMedium) }
+        // Scrolling back up shows an arrow that jumps to the top; it hides again near the top or when scrolling down.
+        var scrollingUp by remember { mutableStateOf(false) }
+        LaunchedEffect(listState) {
+            var last = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { now ->
+                val up = now.first < last.first || (now.first == last.first && now.second < last.second)
+                val down = now.first > last.first || (now.first == last.first && now.second > last.second)
+                if (up) scrollingUp = true else if (down) scrollingUp = false
+                last = now
+            }
+        }
+        val scope = rememberCoroutineScope()
+        androidx.compose.animation.AnimatedVisibility(
+            visible = scrollingUp && listState.firstVisibleItemIndex > 2,
+            enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
+            exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp),
+        ) {
+            androidx.compose.material3.SmallFloatingActionButton(
+                onClick = { scope.launch { listState.animateScrollToItem(0); scrollingUp = false } },
+                containerColor = Dc.Wine, contentColor = Dc.OnAccent,
+                shape = CircleShape,
+            ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Back to top") }
+        }
     }
 }
 
