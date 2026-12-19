@@ -96,6 +96,11 @@ async function shrink(src) {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length < 1500) throw new Error("too small");
+      // Only real image bytes go to libvips: error pages and odd formats have crashed it before.
+      const head = buf.subarray(0, 12).toString("latin1");
+      const isImage = head.startsWith("\xff\xd8\xff") || head.startsWith("\x89PNG") || head.startsWith("GIF8")
+        || (head.startsWith("RIFF") && head.slice(8, 12) === "WEBP") || head.slice(4, 12) === "ftypavif";
+      if (!isImage) throw new Error("not an image");
       const img = sharp(buf, { failOn: "none" }).rotate();
       const meta = await img.metadata();
       if ((meta.width ?? 0) < 120 || (meta.height ?? 0) < 120) throw new Error("tiny image");
@@ -127,7 +132,10 @@ async function work(item) {
     reasons.set(k, (reasons.get(k) ?? 0) + 1);
     await item.ref.update({ photoFail: item.src }).catch(() => {});
   }
-  if ((ok + failed) % 500 === 0) log(`${ok + failed}/${todo.length} (${failed} failed)`);
+  if ((ok + failed) % 500 === 0) {
+    log(`${ok + failed}/${todo.length} (${failed} failed)`);
+    for (const [k, n] of [...reasons].sort((a, b) => b[1] - a[1]).slice(0, 8)) log(`  ${n} × ${k}`);
+  }
 }
 
 const queue = todo.slice(0, LIMIT);
