@@ -26,6 +26,7 @@ object Changelog {
                 "Open now filter, first on the Restaurants tab and the map.",
                 "Breakfast cravings: breakfast sandwiches, omelets, pancakes, waffles, French toast, breakfast burritos and platters. Drinks and sweets come last.",
                 "New at the chains now sits right after Top picks on Today.",
+                "Lunch and dinner are one choice now: Breakfast or Lunch & dinner.",
                 "Feed: an arrow to jump back to the top when you scroll up, and Share a bite moved to the top of the Feed.",
                 "Food filters find more places: Tacos now shows every Mexican restaurant and taqueria, not just taco-heavy menus.",
             ),

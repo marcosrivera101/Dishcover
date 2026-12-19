@@ -142,7 +142,17 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 )
                 Text("What's for ${meal.label.lowercase()}?", style = MaterialTheme.typography.displaySmall)
             }
-            Segmented(Categories.Meal.entries, meal, { it.label }, { vm.meal.value = it }, Modifier.fillMaxWidth())
+            // Two choices: Breakfast, or Lunch & dinner (Marcos, Dec 2026). Lunch & dinner still means lunch or
+            // dinner by the clock underneath, so the heading reads "What's for lunch?" or "What's for dinner?".
+            val laterMeal = Categories.mealFor(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
+                .let { if (it == Categories.Meal.Breakfast) Categories.Meal.Lunch else it }
+            Segmented(
+                listOf(Categories.Meal.Breakfast, laterMeal),
+                if (meal == Categories.Meal.Breakfast) Categories.Meal.Breakfast else laterMeal,
+                { if (it == Categories.Meal.Breakfast) "Breakfast" else "Lunch & dinner" },
+                { vm.meal.value = it },
+                Modifier.fillMaxWidth(),
+            )
             SearchPill("Search a dish, a craving or a place", onClick = {
                 nav.navigate(Routes.search()) { launchSingleTop = true }
             })

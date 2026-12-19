@@ -82,8 +82,11 @@ object Categories {
                 "breakfast sandwich", "omelets", "pancakes", "waffles", "french toast", "breakfast burrito",
                 "breakfast platter", "bagels", "breakfast", "bakery", "donuts", "coffee", "smoothies and juice",
             )
-            Meal.Lunch -> listOf("sandwich", "salad", "burger", "pizza", "tacos", "rice bowl", "pho", "soup", "wings", "sushi")
-            Meal.Dinner -> listOf("burger", "pizza", "tacos", "sushi", "pasta", "steak", "bbq", "ramen", "wings", "seafood", "chinese", "caribbean")
+            // Lunch and dinner share one list (they're one choice in the app).
+            Meal.Lunch, Meal.Dinner -> listOf(
+                "burger", "pizza", "tacos", "sandwich", "wings", "chicken", "sushi", "pasta", "salad", "rice bowl",
+                "steak", "bbq", "seafood", "ramen", "pho", "soup", "chinese", "caribbean",
+            )
         }
         return list + ""
     }
