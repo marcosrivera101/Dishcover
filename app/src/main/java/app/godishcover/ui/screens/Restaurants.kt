@@ -61,6 +61,7 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
     var cat by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(PlaceSort.Distance.name) }
     var favOnly by rememberSaveable { mutableStateOf(false) }
+    var openOnly by rememberSaveable { mutableStateOf(false) }
     var menuOnly by rememberSaveable { mutableStateOf(false) }
     var showMap by rememberSaveable { mutableStateOf(false) }
     val saved = profile?.savedPlaces.orEmpty().toSet()
@@ -79,6 +80,7 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
     }
 
     val shown = places.asSequence()
+        .filter { !openOnly || app.godishcover.data.Hours.isOpen(it) == true }
         .filter { !favOnly || it.id in saved }
         .filter { !menuOnly || byPlace[it.id].orEmpty().isNotEmpty() || it.dishCount > 0 }
         .filter { cat.isEmpty() || serves(it, cat) }
@@ -103,6 +105,8 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
                 }
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Open now comes first; it filters both the list and the map.
+                item { Chip("Open now", openOnly, onClick = { openOnly = !openOnly }) }
                 item { Chip(if (showMap) "List" else "Map", showMap, onClick = { showMap = !showMap }) }
                 items(PlaceSort.entries) { s -> Chip(s.label, sort == s.name, onClick = { sort = s.name }) }
                 item { Chip("Favorites", favOnly, onClick = { favOnly = !favOnly }) }
