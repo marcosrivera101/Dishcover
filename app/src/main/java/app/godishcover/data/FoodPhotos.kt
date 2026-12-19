@@ -132,13 +132,20 @@ object FoodPhotos {
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    private val MEATLESS = Regex("""\b(veggie|veg|vegetable|vegetables|vegan|vegetarian|garden|falafel|tofu|impossible|beyond|meatless|plant[- ]based|caprese|portobello|portabella)\b""")
+    /** Photos that show meat or fish. */
+    private val MEAT_PHOTO = Regex("""bacon|chicken|beef|burger|cheesesteak|club|blt|italian-sub|meatball|turkey|tuna|fish|salmon|shrimp|calamari|crab|wings|ribs|steak|pepperoni|meat|sausage|hot-dog|gyro|jerk|tikka|tso|cobb|chili|lasagna|spaghetti|biscuit-sandwich|croissant-sandwich|breakfast|wonton|dumplings|spring-roll|fried-rice|lo-mein|pho|ramen|pad-thai|enchiladas|burrito|taco|nachos|quesadilla""")
+
     /** The photo URL for a dish name, or null when no shared photo fits. */
     fun forDish(name: String): String? {
         val n = name.lowercase().trim()
         if (n.isEmpty()) return null
         val hit = cache.getOrPut(n) {
+            // A meatless dish never gets a meat photo: an "All Veggie Sub" gets no photo rather than salami.
+            val meatless = MEATLESS.containsMatchIn(n)
             var best = ""; var bestLen = 0
             for ((key, re) in ALL) {
+                if (meatless && MEAT_PHOTO.containsMatchIn(key)) continue
                 val len = re.findAll(n).maxOfOrNull { it.value.length } ?: 0
                 if (len > bestLen) { best = key; bestLen = len }
             }
