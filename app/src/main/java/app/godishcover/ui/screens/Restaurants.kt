@@ -49,6 +49,35 @@ import app.godishcover.ui.PlacePic
 import app.godishcover.ui.Thumb
 import app.godishcover.ui.catLabel
 
+/** Restaurant kinds (OpenStreetMap cuisine tags) that always serve a food type. */
+private val CUISINE_FOR = mapOf(
+    "tacos" to setOf("mexican", "tex-mex", "tex_mex", "tacos", "taco", "latin_american"),
+    "burrito" to setOf("mexican", "tex-mex", "tex_mex", "burrito"),
+    "sushi" to setOf("sushi"),
+    "ramen" to setOf("ramen"),
+    "pho" to setOf("vietnamese"),
+    "pizza" to setOf("pizza"),
+    "burger" to setOf("burger"),
+    "wings" to setOf("wings", "chicken_wings"),
+    "bbq" to setOf("barbecue", "bbq"),
+    "seafood" to setOf("seafood", "fish"),
+    "steak" to setOf("steak_house", "steakhouse"),
+    "sandwich" to setOf("sandwich", "deli", "subs"),
+    "coffee" to setOf("coffee_shop", "coffee"),
+    "donuts" to setOf("donut", "donuts"),
+    "bagels" to setOf("bagel", "bagels"),
+)
+
+/** Restaurant names that give away a food type. */
+private val NAME_FOR = mapOf(
+    "tacos" to Regex("(?i)\\b(taco|tacos|taqueria|mexican|mexicana|cantina|burrito|tortilleria|mexico)\\b"),
+    "burrito" to Regex("(?i)\\b(burrito|burritos|taqueria|mexican|mexicana|cantina|mexico)\\b"),
+    "pizza" to Regex("(?i)\\b(pizza|pizzeria|pizzas)\\b"),
+    "burger" to Regex("(?i)\\b(burger|burgers)\\b"),
+    "sushi" to Regex("(?i)\\bsushi\\b"),
+    "wings" to Regex("(?i)\\bwings?\\b"),
+)
+
 private enum class PlaceSort(val label: String) { Distance("Closest"), Rating("Top rated"), Menu("Biggest menu"), Name("A to Z") }
 
 /** Every restaurant near you, with food-type filters, sorting, favorites and search. */
@@ -73,10 +102,16 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
     // A place counts for a food type when it's that kind of restaurant, or when that food is a real part
     // of its menu (a fifth of it, at least 3 dishes), not when one item mentions it (Taco Bell's Mexican Pizza).
     fun serves(p: Place, c: String): Boolean {
-        if (p.cuisine.lowercase().split(';', ',', ' ').any { it.trim() == c }) return true
+        val kinds = p.cuisine.lowercase().split(';', ',').map { it.trim() }
+        if (kinds.any { it == c || it.replace(' ', '_') == c.replace(' ', '_') }) return true
+        // A dish implies the kinds of restaurant that serve it: every Mexican place counts for Tacos.
+        if (kinds.any { it in (CUISINE_FOR[c] ?: emptySet()) }) return true
+        // Many places have no cuisine tag yet, so the name counts too ("Taqueria El Sol", "Mexican Grill").
+        NAME_FOR[c]?.let { if (it.containsMatchIn(p.name)) return true }
         val ds = byPlace[p.id].orEmpty()
         val n = ds.count { c in it.categories }
-        return n >= 3 && n * 5 >= ds.size
+        // Five or more of it is a real offering even on a long menu.
+        return n >= 5 || (n >= 3 && n * 5 >= ds.size)
     }
 
     val shown = places.asSequence()
