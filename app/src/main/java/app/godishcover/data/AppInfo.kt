@@ -22,6 +22,7 @@ object Changelog {
                 "Tapping Update installs the copy already downloaded in the background, and later updates can install on their own without asking.",
                 "New at the chains now sits at the very top of Today, so \"What's for lunch?\" leads straight into the cravings.",
                 "Nearby now reaches 20 miles by default (change it in Settings).",
+                "The Feed opens on Posts, so it's about what people around you are sharing.",
             ),
         ),
         ChangeEntry(

@@ -115,8 +115,9 @@ fun shareLine(item: FeedItem): String = when (item.type) {
 } + SHARE_TAIL
 
 private val FILTERS = listOf(
-    "all" to "All", FeedType.MENU to "New on menus", FeedType.PLACE to "New places", FeedType.REVIEW to "Reviews",
-    FeedType.POST to "Posts", "trending" to "Trending", "try" to "To try", "news" to "News",
+    // The Feed is the social side of Dishcover, so people's posts come first.
+    FeedType.POST to "Posts", "all" to "All", FeedType.MENU to "New on menus", FeedType.PLACE to "New places",
+    FeedType.REVIEW to "Reviews", "trending" to "Trending", "try" to "To try", "news" to "News",
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -133,7 +134,7 @@ fun FeedScreen(vm: AppViewModel, nav: NavHostController) {
     val loading by vm.feedLoading.collectAsState()
     val refreshing by vm.refreshing.collectAsState()
     val user by vm.user.collectAsState()
-    var filter by rememberSaveable { mutableStateOf("all") }
+    var filter by rememberSaveable { mutableStateOf(FeedType.POST) }
     val listState = rememberLazyListState()
 
     val items = remember(feed, loc, settings.radiusMi, settings.feedTypes, filter) {
@@ -165,7 +166,7 @@ fun FeedScreen(vm: AppViewModel, nav: NavHostController) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            TopBar("What's new")
+            TopBar("Feed")
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
