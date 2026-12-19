@@ -23,9 +23,12 @@ object Suggest {
     fun isHealthy(d: Dish) = Categories.HEALTHY in d.tags
 
     private val ALCOHOL = Regex("""\b(beer|ipa|lager|ale|stout|pilsner|cider|seltzer|wine|merlot|cabernet|pinot|chardonnay|prosecco|champagne|sangria|cocktail|margarita|martini|mojito|vodka|tequila|whiskey|bourbon|rum|gin|mimosa|spritz|mule|old fashioned|draft|pint)\b""", RegexOption.IGNORE_CASE)
-    private val MORNING = Regex("""\b(breakfast|egg|eggs|omelet|omelette|pancakes?|waffles?|french toast|bagel|croissant|toast|hash browns?|home fries|bacon,? egg|sausage,? egg|biscuit|grits|oatmeal|granola|yogurt|parfait|crepe|benedict|scramble|frittata|chilaquiles|huevos|burrito|wrap|sandwich|avocado toast|steak and eggs|chicken and waffles)\b""", RegexOption.IGNORE_CASE)
     private val SWEET = Regex("""\b(donuts?|doughnuts?|munchkins?|cake|cakes|cupcakes?|cheesecake|cookies?|brownies?|ice cream|sundaes?|shakes?|milkshakes?|frosty|gelato|sorbet|churros?|pie|pies|pastry|pastries|danish|cinnamon rolls?|candy|fudge|tiramisu|cannoli|flan|pudding|delights|twists|coolatta|frappe|frappuccino)\b""", RegexOption.IGNORE_CASE)
     private val MORNING_CATS = setOf("breakfast", "bagels")
+    /** Clearly a breakfast dish ("egg" alone, not egg rolls, egg drop soup or eggplant). */
+    private val BREAKFAST_FOOD = Regex("""\b(breakfast|brunch|omelets?|omelettes?|pancakes?|hotcakes?|waffles?|french toast|bagels?|hash browns?|home fries|grits|oatmeal|granola|parfait|benedict|scrambled?|frittata|chilaquiles|huevos|mcmuffin|mcgriddles?|croissan'?wich|avocado toast|steak (and|&) eggs|eggs? (and|&|n) cheese|(bacon|sausage|ham|pork roll),? egg|eggs?(?! ?(rolls?|drop|foo|noodles?|plant|fried rice))|biscuits? (and|&) gravy)\b""", RegexOption.IGNORE_CASE)
+    /** Breakfast-only dishes that don't belong in lunch and dinner picks. */
+    private val BREAKFAST_ONLY = Regex("""\b(breakfast|pancakes?|hotcakes?|french toast|omelets?|omelettes?|hash browns?|oatmeal|granola|parfait|benedict|mcmuffin|mcgriddles?|croissan'?wich|eggs? (and|&|n) cheese|(bacon|sausage|ham|pork roll),? egg|(?<!chicken (and|&) )waffles?)\b""", RegexOption.IGNORE_CASE)
     private val NOT_A_MEAL = setOf("dessert", "ice cream", "coffee", "bubble tea", "smoothies and juice", "donuts", "bakery")
 
     /** Whether a dish belongs in suggestions for [meal]. No drinks with alcohol at breakfast; "Surprise me" sticks to meals. */
@@ -35,8 +38,11 @@ object Suggest {
         // A meal mood means a meal: no desserts, sweets or drinks unless the person picks one of those moods.
         if (ALCOHOL.containsMatchIn(text) || SWEET.containsMatchIn(text) || (d.categories.any { it in NOT_A_MEAL } && d.categories.all { it in NOT_A_MEAL || it in Categories.CUISINES || it == "other" })) return false
         if (category != null) return true
-        // "Surprise me" at breakfast sticks to breakfast food.
-        return meal != Categories.Meal.Breakfast || d.categories.any { it in MORNING_CATS } || MORNING.containsMatchIn(text)
+        // Top picks and "Surprise me" follow the meal: breakfast food in the morning tab, and no
+        // pancakes or egg sandwiches under Lunch & dinner (chicken and waffles is fine).
+        val morning = d.categories.any { it in MORNING_CATS } || BREAKFAST_FOOD.containsMatchIn(text)
+        return if (meal == Categories.Meal.Breakfast) morning
+        else !(BREAKFAST_ONLY.containsMatchIn(text) || (d.categories.isNotEmpty() && d.categories.all { it in MORNING_CATS || it in NOT_A_MEAL || it in Categories.CUISINES || it == "other" } && "breakfast" in d.categories))
     }
 
     /** Rated in the last two weeks, busiest first. */
