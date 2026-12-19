@@ -21,6 +21,10 @@ const UA = { "User-Agent": "Dishcover menu import (godishcover.com)" };
 const lines = fs.readFileSync(inp, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const head = lines.shift().map((h) => String(h).toLowerCase());
 const col = (name) => head.findIndex((h) => h.startsWith(name));
+// Gatherers sometimes add sourcing notes to the Description column ("AGGREGATOR (DoorDash) - price may be
+// marked up", "On own Toast ordering menu; price not extractable"). Those are for us, not diners, so the
+// note and everything after it is dropped; a real description before it stays.
+const SOURCE_NOTE = /\s*\b(aggregator\b|on own \S+ ordering menu\b|partial: no own\b).*$/is;
 const C = { r: col("restaurant"), a: col("address"), cu: col("cuisine"), cat: col("category"), d: col("dish"), desc: col("description"), p: col("price"), ph: col("photo"), src: col("source") };
 
 // Group rows by restaurant + address.
@@ -110,7 +114,7 @@ for (const p of byPlace.values()) {
   });
   const seen = new Set();
   for (const r of p.rows) {
-    const c = cleanItem({ name: String(r[C.d]).trim(), description: String(r[C.desc] ?? "").replace(/\b(view options|learn more|regular price|view product|ayce item, no individual price|buffet item, no individual price)\b/gi, "").replace(/^\s*from\s*$/i, "").replace(/\s+/g, " ").trim(), price: String(r[C.p] ?? "").trim(), section: String(r[C.cat] ?? "").trim() });
+    const c = cleanItem({ name: String(r[C.d]).trim(), description: String(r[C.desc] ?? "").replace(/\b(view options|learn more|regular price|view product|ayce item, no individual price|buffet item, no individual price)\b/gi, "").replace(/^\s*from\s*$/i, "").replace(SOURCE_NOTE, "").replace(/\s+/g, " ").trim(), price: String(r[C.p] ?? "").trim(), section: String(r[C.cat] ?? "").trim() });
     if (!c) continue;
     const price = c.price && /\d/.test(c.price) && Number(String(c.price).replace(/[^0-9.]/g, "")) > 0 ? `$${Number(String(c.price).replace(/[^0-9.]/g, "")).toFixed(2)}` : "";
     const id = `${place.id}-${slug(c.name)}`;

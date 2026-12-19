@@ -17,6 +17,10 @@ import sharp from "sharp";
 const BUCKET = process.env.BUCKET ?? "godishcover.firebasestorage.app";
 const RETRY = process.env.RETRY === "1";
 const LIMIT = Number(process.env.MAX_PHOTOS ?? 20000);
+// libvips crashed the whole run once ("double free or corruption") with many images decoding at
+// once, so it gets one thread and no cache; downloads still run side by side.
+sharp.concurrency(1);
+sharp.cache(false);
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 admin.initializeApp({ storageBucket: BUCKET });
@@ -127,6 +131,6 @@ async function work(item) {
 }
 
 const queue = todo.slice(0, LIMIT);
-await Promise.all(Array.from({ length: 12 }, async () => { while (queue.length) await work(queue.shift()); }));
+await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) await work(queue.shift()); }));
 log(`copied ${ok} photos, ${failed} failed`);
 for (const [k, n] of [...reasons].sort((a, b) => b[1] - a[1]).slice(0, 25)) log(`  ${n} × ${k}`);
