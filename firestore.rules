@@ -141,8 +141,9 @@ service cloud.firestore {
     }
 
     // App settings published by Marcos (newest version and its download link).
+    // Public, so the update check works even before sign-in finishes. Holds no private data.
     match /config/{doc} {
-      allow read: if signedIn();
+      allow read: if true;
     }
 
     // New and limited-time items at the big chains, written by the "New at the chains" job.

@@ -16,6 +16,13 @@ data class ChangeEntry(val versionCode: Int, val version: String, val date: Stri
 object Changelog {
     val ALL = listOf(
         ChangeEntry(
+            10, "0.10", "December 2026",
+            listOf(
+                "Update check fixed: when a new version is out, a banner shows as soon as you open Dishcover, even with background updates on.",
+                "Tapping Update installs the copy already downloaded in the background, and later updates can install on their own without asking.",
+            ),
+        ),
+        ChangeEntry(
             9, "0.9", "December 2026",
             listOf(
                 "A new Today: what's new at the big chains comes first (limited-time items and new lineups, updated all day), then top picks, cravings and photo shelves.",

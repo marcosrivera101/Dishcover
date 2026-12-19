@@ -257,8 +257,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val r = runCatching { repo.latestRelease() }.getOrNull()
         if (r != null && r.versionCode > BuildConfig.VERSION_CODE && r.apkUrl.startsWith("https://")) {
             val ctx = getApplication<Application>()
-            // With background updates on and allowed, download quietly and install when the app is closed.
-            if (!manual && AutoUpdate.silent(ctx)) { AutoUpdate.runNow(ctx); return@launch }
+            // Always show the banner so a new version is never invisible. With background updates on,
+            // also start downloading now, so it installs by itself once the app is closed.
+            if (AutoUpdate.silent(ctx)) AutoUpdate.runNow(ctx)
             update.value = r
             updateChecked.value = "Version ${r.versionName} is ready."
         } else if (manual) {
@@ -284,8 +285,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         updateError.value = null
         updateProgress.value = 0f
         viewModelScope.launch {
-            runCatching { Updater.download(ctx, r.apkUrl) { p -> updateProgress.value = p } }
-                .onSuccess { Updater.install(ctx, it) }
+            runCatching {
+                // Reuse the copy the background check already downloaded, if there is one.
+                val ready = java.io.File(ctx.cacheDir, "updates/ready-${r.versionCode}.apk")
+                if (ready.length() > 1_000_000) ready else Updater.download(ctx, r.apkUrl) { p -> updateProgress.value = p }
+            }
+                .onSuccess { f ->
+                    // Installing through Android's PackageInstaller makes Dishcover the app's installer,
+                    // which is what lets later updates install with no taps. Fall back to the plain installer.
+                    runCatching { Updater.installQuietly(ctx, f) }.onFailure { Updater.install(ctx, f) }
+                }
                 .onFailure { updateError.value = it.message ?: "The download failed. Try again." }
             updateProgress.value = null
         }

@@ -533,7 +533,10 @@ class FirebaseRepo : Repo {
     }
 
     override suspend fun latestRelease(): Release? =
-        db.collection("config").document("app").get().await().toObject(Release::class.java)
+        // Ask the server first so a cached copy never hides a new version; use the cache only offline.
+        (runCatching { db.collection("config").document("app").get(com.google.firebase.firestore.Source.SERVER).await() }
+            .getOrNull() ?: db.collection("config").document("app").get().await())
+            .toObject(Release::class.java)
 
     private fun myName(): String = profile.value?.publicName?.ifBlank { null } ?: auth.currentUser?.displayName ?: ""
 
