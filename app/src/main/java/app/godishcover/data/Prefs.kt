@@ -11,7 +11,7 @@ data class Settings(
     /** One of [Accents.ALL]. */
     val accent: String = "wine",
     /** How far "nearby" reaches, in miles (1 to 50). */
-    val radiusMi: Int = 10,
+    val radiusMi: Int = 20,
     val useKm: Boolean = false,
     /** Feed entry types shown under "All". */
     val feedTypes: Set<String> = FeedType.ALL.toSet(),
@@ -62,7 +62,9 @@ class Prefs(context: Context) {
         return Settings(
             theme = sp.getString("theme", d.theme) ?: d.theme,
             accent = sp.getString("accent", d.accent) ?: d.accent,
-            radiusMi = sp.getInt("radiusMi", d.radiusMi),
+            // The default went from 10 to 20 miles (Dec 2026); phones still on the old default move up once.
+            radiusMi = sp.getInt("radiusMi", d.radiusMi).let { if (it == 10 && !sp.getBoolean("radius20", false)) 20 else it }
+                .also { sp.edit().putBoolean("radius20", true).apply() },
             useKm = sp.getBoolean("useKm", d.useKm),
             feedTypes = sp.getStringSet("feedTypes", d.feedTypes)?.toSet() ?: d.feedTypes,
             showNews = sp.getBoolean("showNews", d.showNews),

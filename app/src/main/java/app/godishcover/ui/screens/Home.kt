@@ -128,6 +128,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                     Text(if (real) "Near you" else "Hartford, CT", style = MaterialTheme.typography.labelMedium, color = Dc.Ink)
                 }
             }
+        }
+
+        // What's new at the big chains comes first, and stays current on its own. It sits above
+        // the meal question so "What's for lunch?" leads straight into the cravings it belongs to.
+        val drops by vm.drops.collectAsState()
+        ChainDropsSection(vm, nav, drops)
+
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column {
                 Text(
                     meal.greeting + if (name.isNotBlank()) ", $name" else "",
@@ -140,10 +148,6 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 nav.navigate(Routes.search()) { launchSingleTop = true }
             })
         }
-
-        // What's new at the big chains comes first, and stays current on its own.
-        val drops by vm.drops.collectAsState()
-        ChainDropsSection(vm, nav, drops)
 
         // Cravings: one tap goes straight to places for it.
         val likes = profile?.likes.orEmpty().filter { it in Categories.ALL && it != "other" && (meal == Categories.Meal.Breakfast || it !in Categories.SWEETS_DRINKS) }
