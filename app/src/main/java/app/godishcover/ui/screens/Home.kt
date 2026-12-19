@@ -130,10 +130,9 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
 
-        // What's new at the big chains comes first, and stays current on its own. It sits above
-        // the meal question so "What's for lunch?" leads straight into the cravings it belongs to.
+        // What's new at the big chains, current on its own. It sits right after Top picks (Marcos, Dec 2026),
+        // so the meal question leads straight into the cravings and picks it belongs to.
         val drops by vm.drops.collectAsState()
-        ChainDropsSection(vm, nav, drops)
 
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column {
@@ -150,8 +149,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         }
 
         // Cravings: one tap goes straight to places for it.
-        val likes = profile?.likes.orEmpty().filter { it in Categories.ALL && it != "other" && (meal == Categories.Meal.Breakfast || it !in Categories.SWEETS_DRINKS) }
-        val moods = (likes.take(3) + Categories.moodsFor(meal).filter { it.isNotEmpty() }).distinct()
+        // Your liked foods lead, but only ones that fit the meal (no Puerto Rican at breakfast).
+        // Real food comes first, sweets and drinks at the end.
+        val mealMoods = Categories.moodsFor(meal).filter { it.isNotEmpty() }
+        val likes = profile?.likes.orEmpty().filter {
+            it in Categories.ALL && it != "other" && it !in Categories.SWEETS_DRINKS &&
+                (meal != Categories.Meal.Breakfast || it in mealMoods)
+        }
+        val moods = Categories.foodFirst((likes.take(3) + mealMoods).distinct())
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader("Craving something?", "Tap one for the best places open now", "All foods") { allFoods = true }
             CardRow {
@@ -167,6 +172,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         val l = lists
         if (l == null || (dishes.isEmpty() && loadingNearby)) {
             Finding("Finding dishes near you…")
+            ChainDropsSection(vm, nav, drops)
         } else if (dishes.isEmpty()) {
             Box(Modifier.padding(horizontal = 20.dp)) {
                 EmptyState(
@@ -175,6 +181,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                     "Add a menu",
                 ) { nav.navigate(Routes.add()) }
             }
+            ChainDropsSection(vm, nav, drops)
         } else {
             if (l.picks.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -190,6 +197,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                     }
                 }
             }
+            ChainDropsSection(vm, nav, drops)
             DishShelf("Your favorites nearby", "Dishes you gave 4 stars or more", l.top, go)
             DishShelf("On your want-to-try list", null, l.want, go)
             DishShelf("Trending near you", "Rated the most in the last two weeks", l.trending, go)

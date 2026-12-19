@@ -167,7 +167,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun loadCategory(category: String?) = viewModelScope.launch {
         if (category == null || loadingCategory.value == category) return@launch
         loadingCategory.value = category
-        runCatching { repo.loadCategory(category, location.value ?: HARTFORD, settings.value.radiusKm) }
+        runCatching { repo.loadCategory(Categories.baseCategory(category), location.value ?: HARTFORD, settings.value.radiusKm) }
         loadingCategory.value = null
     }
 

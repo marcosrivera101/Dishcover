@@ -163,5 +163,5 @@ object FoodPhotos {
         "smoothies and juice" to "smoothie", "vegan" to "garden-salad",
     )
 
-    fun forCategory(cat: String): String? = BY_CATEGORY[cat]?.let { "$BASE$it.jpg" }
+    fun forCategory(cat: String): String? = (BY_CATEGORY[cat] ?: Categories.DISH_MOODS[cat]?.third)?.let { "$BASE$it.jpg" }
 }

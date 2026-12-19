@@ -20,11 +20,12 @@ object Changelog {
             listOf(
                 "Update check fixed: when a new version is out, a banner shows as soon as you open Dishcover, even with background updates on.",
                 "Tapping Update installs the copy already downloaded in the background, and later updates can install on their own without asking.",
-                "New at the chains now sits at the very top of Today, so \"What's for lunch?\" leads straight into the cravings.",
                 "Nearby now reaches 20 miles by default (change it in Settings).",
                 "The Feed opens on Posts, so it's about what people around you are sharing.",
                 "Map: smaller pins, a blue dot where you are, and a button that zooms back to you.",
                 "Open now filter, first on the Restaurants tab and the map.",
+                "Breakfast cravings: breakfast sandwiches, omelets, pancakes, waffles, French toast, breakfast burritos and platters. Drinks and sweets come last.",
+                "New at the chains now sits right after Top picks on Today.",
                 "Feed: an arrow to jump back to the top when you scroll up, and Share a bite moved to the top of the Feed.",
                 "Food filters find more places: Tacos now shows every Mexican restaurant and taqueria, not just taco-heavy menus.",
             ),

@@ -35,8 +35,28 @@ object Categories {
         "Neapolitan pizza", "New Haven apizza", "Steamed cheeseburger",
     )
 
+    /**
+     * Cravings narrower than a category, found by dish name (the menu only tags these "breakfast").
+     * Key to (label, pattern, photo name in web/dishes).
+     */
+    val DISH_MOODS: Map<String, Triple<String, Regex, String>> = mapOf(
+        "breakfast sandwich" to Triple("Breakfast sandwich", Regex("(?i)(bacon|sausage|ham|steak|pork roll|taylor ham),? (,? )?egg|egg (and|&|n) cheese|breakfast sandwich|egg sandwich|mcmuffin|mcgriddle|croissan'?wich|biscuit (sandwich|with)|bagel (with|w/) egg|breakfast (bagel|biscuit|croissant)"), "bacon-egg-cheese"),
+        "omelets" to Triple("Omelets", Regex("(?i)omelet|omelette|frittata|scramble"), "omelet"),
+        "pancakes" to Triple("Pancakes", Regex("(?i)pancake|hotcake|flapjack"), "pancakes"),
+        "waffles" to Triple("Waffles", Regex("(?i)waffle"), "waffle"),
+        "french toast" to Triple("French toast", Regex("(?i)french toast"), "french-toast"),
+        "breakfast burrito" to Triple("Breakfast burrito", Regex("(?i)breakfast (burrito|crunchwrap|quesadilla|taco|wrap)|wake[- ]up wrap|egg (burrito|wrap)"), "breakfast-burrito"),
+        "breakfast platter" to Triple("Breakfast platters", Regex("(?i)platter|grand slam|\\bslam\\b|big breakfast|combo|eggs? (any style|your way)|two eggs|three eggs|2 eggs|3 eggs|eggs (with|&|and)|steak (and|&) eggs|benedict|country breakfast|hungry man|lumberjack"), "hash-browns"),
+    )
+
     private val SPECIAL = mapOf("bbq" to "BBQ", "pho" to "Pho", "puerto rican" to "Puerto Rican", "middle eastern" to "Middle Eastern")
-    fun label(cat: String): String = SPECIAL[cat] ?: cat.replaceFirstChar { it.uppercase() }
+    fun label(cat: String): String = SPECIAL[cat] ?: DISH_MOODS[cat]?.first ?: cat.replaceFirstChar { it.uppercase() }
+
+    /** The category to load from the server for a mood (a dish mood loads its whole category). */
+    fun baseCategory(mood: String): String = if (mood in DISH_MOODS) "breakfast" else mood
+
+    /** Cravings order: real food first, then sweets and drinks. */
+    fun foodFirst(moods: List<String>): List<String> = moods.sortedBy { if (it in SWEETS_DRINKS) 1 else 0 }
 
     /** Diet tags a dish can carry. "healthy" powers Healthy picks. */
     val TAGS = listOf("healthy", "vegetarian", "vegan", "gluten-free", "spicy")
@@ -58,7 +78,10 @@ object Categories {
     /** Mood chips for the home screen, before "More". Empty string means "Surprise me". */
     fun moodsFor(meal: Meal): List<String> {
         val list = when (meal) {
-            Meal.Breakfast -> listOf("breakfast", "coffee", "bagels", "donuts", "bakery", "sandwich", "smoothies and juice", "burrito")
+            Meal.Breakfast -> listOf(
+                "breakfast sandwich", "omelets", "pancakes", "waffles", "french toast", "breakfast burrito",
+                "breakfast platter", "bagels", "breakfast", "bakery", "donuts", "coffee", "smoothies and juice",
+            )
             Meal.Lunch -> listOf("sandwich", "salad", "burger", "pizza", "tacos", "rice bowl", "pho", "soup", "wings", "sushi")
             Meal.Dinner -> listOf("burger", "pizza", "tacos", "sushi", "pasta", "steak", "bbq", "ramen", "wings", "seafood", "chinese", "caribbean")
         }
@@ -66,7 +89,7 @@ object Categories {
     }
 
     fun defaultMood(meal: Meal): String = when (meal) {
-        Meal.Breakfast -> "breakfast"
+        Meal.Breakfast -> "breakfast sandwich"
         Meal.Lunch -> "sandwich"
         Meal.Dinner -> "burger"
     }

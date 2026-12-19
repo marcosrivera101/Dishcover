@@ -73,7 +73,10 @@ object Suggest {
         val all = dishes.map { view(it, places[it.placeId], me, profile, mine) }
             .filter { it.distanceKm == null || it.distanceKm <= MAX_KM }
             .filter { meal == null || fitsMeal(it.dish, meal, category) }
-        val picked = if (category != null) {
+        val dishMood = category?.let { Categories.DISH_MOODS[it] }
+        val picked = if (dishMood != null) {
+            all.filter { dishMood.second.containsMatchIn(it.dish.name) }
+        } else if (category != null) {
             all.filter { category in it.dish.categories }
         } else {
             val likes = profile?.likes.orEmpty()
