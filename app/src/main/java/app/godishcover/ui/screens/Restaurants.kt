@@ -130,8 +130,9 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
         }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // Chip rows scroll edge to edge (padding inside the row), so chips aren't cut off at the margin.
+        Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Restaurants near you", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                 TextButton(onClick = { nav.navigate(Routes.add()) }) {
                     Icon(Icons.Filled.Add, contentDescription = null, tint = Dc.Wine)
@@ -139,7 +140,7 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
                     Text("Add menu", color = Dc.Wine)
                 }
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 20.dp)) {
                 // Open now comes first; it filters both the list and the map.
                 item { Chip("Open now", openOnly, onClick = { openOnly = !openOnly }) }
                 item { Chip(if (showMap) "List" else "Map", showMap, onClick = { showMap = !showMap }) }
@@ -147,7 +148,7 @@ fun RestaurantsScreen(vm: AppViewModel, nav: NavHostController) {
                 item { Chip("Favorites", favOnly, onClick = { favOnly = !favOnly }) }
                 item { Chip("Has a menu", menuOnly, onClick = { menuOnly = !menuOnly }) }
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 20.dp)) {
                 item { Chip("All food", cat.isEmpty(), onClick = { cat = "" }) }
                 items(Categories.ALL - "other") { c -> Chip(catLabel(c), c == cat, onClick = { cat = if (cat == c) "" else c }) }
             }
