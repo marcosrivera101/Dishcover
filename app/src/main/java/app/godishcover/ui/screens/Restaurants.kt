@@ -182,20 +182,46 @@ private fun RestaurantMap(shown: List<Place>, loc: LatLng?, hasKey: Boolean, onO
             com.google.android.gms.maps.model.LatLng(center.lat, center.lng), 13f,
         )
     }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val canLocate = androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
     com.google.maps.android.compose.GoogleMap(
         modifier = Modifier.fillMaxSize(),
         cameraPositionState = camera,
-        uiSettings = com.google.maps.android.compose.MapUiSettings(mapToolbarEnabled = false),
+        // The blue "you are here" dot, and Google's locate-me button that zooms back to you.
+        properties = com.google.maps.android.compose.MapProperties(isMyLocationEnabled = canLocate),
+        uiSettings = com.google.maps.android.compose.MapUiSettings(
+            mapToolbarEnabled = false, myLocationButtonEnabled = canLocate,
+        ),
     ) {
+        // Small wine dots instead of the big red teardrops, so a busy area stays readable.
+        val pin = remember { smallPin(density) }
         for (p in shown.take(300)) {
             com.google.maps.android.compose.Marker(
                 state = com.google.maps.android.compose.rememberMarkerState(
                     key = p.id, position = com.google.android.gms.maps.model.LatLng(p.lat, p.lng),
                 ),
+                icon = pin,
+                anchor = androidx.compose.ui.geometry.Offset(0.5f, 0.5f),
                 title = p.name,
                 snippet = "Tap to open",
                 onInfoWindowClick = { onOpen(p) },
             )
         }
     }
+}
+
+/** A small round map pin: a wine dot with a white ring, about 14dp across. */
+private fun smallPin(density: Float): com.google.android.gms.maps.model.BitmapDescriptor {
+    val size = (14 * density).toInt().coerceAtLeast(12)
+    val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(bmp)
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    val r = size / 2f
+    paint.color = android.graphics.Color.WHITE
+    c.drawCircle(r, r, r, paint)
+    paint.color = android.graphics.Color.parseColor("#7B1E2E")
+    c.drawCircle(r, r, r - 2.5f * density, paint)
+    return com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(bmp)
 }
